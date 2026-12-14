@@ -1048,7 +1048,9 @@ function typedRow(id,p,key,label,owner,type,placeholder){
   return`<div class="step-row"><div class="step-label">${label}</div><div class="step-real">${input}</div></div>`;
 }
 // ══ CONFERÊNCIA (Daniel) · registro com prazo de 1 dia + contagem mensal para meta ══
-const CONFERENTE='Daniel';
+// Mateus registra até a transição; Daniel assume em janeiro. Para tirar o Mateus, remova-o da lista.
+const CONFERENTES=['Mateus','Daniel'];
+const CONFERENTE=CONFERENTES.join(' / ');
 // Regra:
 //  • Registro no mesmo dia da conferência → conta na meta do mês da conferência
 //  • Registro no dia seguinte (passou de 24h) → conta na meta do MÊS SEGUINTE
@@ -1086,7 +1088,7 @@ function confAvisoAtraso(id){
   el.textContent=d>=1?`❗ Data digitada com atraso (${d} dia${d>1?'s':''} após a conferência)`:'';
 }
 function conferenciaMateusHTML(id,p){
-  const isAdmin=usuarioLogado==='Admin',isMateus=usuarioLogado===CONFERENTE;
+  const isAdmin=usuarioLogado==='Admin',isMateus=CONFERENTES.includes(usuarioLogado);
   const o=confObj(p),reg=o.registro||null;
   const val=p.medicao_real?toISO(p.medicao_real):'';
   const mesAtual=mesDe(hojeLocal());
@@ -1102,6 +1104,7 @@ function conferenciaMateusHTML(id,p){
     const info=reg
       ?(reg.tardio?`<span style="color:var(--red);font-size:11px;font-weight:600">❗ Data digitada com atraso${reg.em?` (registrada em ${new Date(reg.em).toLocaleDateString('pt-BR')})`:''}</span><span style="color:var(--text3);font-size:11px">conta em ${nomeMes(mesMeta)}</span>`:`<span style="color:var(--text3);font-size:11px">conta em ${nomeMes(mesMeta)}</span>`)
       :(mesMeta?`<span style="color:var(--text3);font-size:11px">conta em ${nomeMes(mesMeta)}</span>`:'<span style="color:var(--text3);font-size:11px">sem conferência (móvel solto)</span>');
+    const infoPor=reg&&reg.por&&reg.por!=='Admin'?`<span style="color:var(--text3);font-size:11px">registrado por ${scEsc(reg.por)}</span>`:'';
     if(isAdmin){
       box=`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
         <div style="display:flex;align-items:center;gap:6px">
@@ -1112,10 +1115,10 @@ function conferenciaMateusHTML(id,p){
           <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="registrarConferencia(${id})">💾 Salvar</button>
           <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="limparConferencia(${id})">✕ Limpar</button>
         </div>
-        ${info}
+        ${info}${infoPor}
       </div>`;
     }else{
-      box=`<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="color:var(--green);font-weight:600">✅ ${fmt(val)}</span>${info}</div>`;
+      box=`<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="color:var(--green);font-weight:600">✅ ${fmt(val)}</span>${info}${infoPor}</div>`;
     }
   }else if(isAdmin){
     const hoje=hojeLocal();
@@ -1142,7 +1145,7 @@ function conferenciaMateusHTML(id,p){
 function addWorkdaysCal(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 async function registrarConferencia(id){
   const isAdmin=usuarioLogado==='Admin';
-  if(!isAdmin&&usuarioLogado!==CONFERENTE){showToast(`Somente o ${CONFERENTE} ou o Admin registram a conferência.`);return;}
+  if(!isAdmin&&!CONFERENTES.includes(usuarioLogado)){showToast(`Somente ${CONFERENTE} ou o Admin registram a conferência.`);return;}
   const p=DB.find(x=>x.id==id);if(!p)return;
   if(!isAdmin&&p.medicao_real){showToast('Conferência já registrada. Para corrigir, fale com o Admin.');return;}
   const data=(document.getElementById('conf_data_'+id)||{}).value||'';
@@ -1241,7 +1244,7 @@ function openDetail(id){
     `+typedRow(id,p,'prazo_dias','Prazo Entrega (dias úteis)','Jean','number')+`
     <div class="step-row"><div class="step-label">Prazo Final</div><span style="font-family:var(--mono);font-size:12px;font-weight:600;color:${p.prazo?(diff!==null&&diff<0?'var(--red)':diff!==null&&diff<=10?'var(--yellow)':'var(--green)'):'var(--text3)'}">${p.prazo?fmt(p.prazo):'aguarda medição real'}</span></div>
     `+dateRow(id,p,'fechamento','Fechado em','Jean')+`</div>`+
-    stepGroup('📐 Conferência',CONFERENTE, conferenciaMateusHTML(id,p))+
+    stepGroup('📐 Conferência',CONFERENTES, conferenciaMateusHTML(id,p))+
     stepGroup('✏️ Executivo · edição para fábrica',EXECUTIVOS, executivoHTML(id,p))+
     stepGroup('🔧 Montagem','Helder', stepRow(id,{...p,montado_em:p.montado_em||p.montagem_entregue},'montado_em','Montado em','Helder')+typedRow(id,p,'equipe','Equipe','Helder','text','Ex: Tadeu e Yure'))+
     `<div style="padding:12px 0;display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-danger" onclick="deletarProjeto(${id})">🗑 Remover Projeto</button></div>`;
