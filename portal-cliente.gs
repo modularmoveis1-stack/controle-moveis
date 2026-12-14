@@ -63,7 +63,7 @@ function buscarCliente(cod) {
     if (!p.codigo_sis || normCod(p.codigo_sis) !== normCod(cod)) return;
     let c = {};
     try { c = p.conf_checklist ? JSON.parse(p.conf_checklist) : {}; } catch (_) { c = {}; }
-    nome = nome || String(p.cliente || '').trim();
+    nome = nome || (String(p.cliente || '').replace(/^[\d\s.\/\-\u2013]+/, '').trim() || String(p.cliente || '').trim());
     const fab = pcp.filter(function (x) {
       return (x.proj_id && String(x.proj_id) === String(p.id)) || (norm(x.cliente) === norm(p.cliente) && norm(x.ambiente) === norm(p.ambiente));
     })[0] || {};
@@ -90,7 +90,9 @@ function buscarCliente(cod) {
   return { cliente: nome, contratos: lista };
 }
 
-// Teste no editor: escolha "testar" ao lado do botão Executar. Troque '00123' por um Código SIS real.
+// Teste no editor: escolha "testar" ao lado do botão Executar.
 function testar() {
-  Logger.log(JSON.stringify(buscarCliente('00123')));
+  const lista = chamarControle('list').filter(function (p) { return p.codigo_sis; });
+  Logger.log('Projetos com Codigo SIS: ' + lista.length + ' | exemplo: ' + lista[0].codigo_sis + ' / ' + lista[0].cliente);
+  if (lista.length) Logger.log(JSON.stringify(buscarCliente(String(lista[0].codigo_sis))));
 }
