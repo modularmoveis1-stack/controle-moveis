@@ -970,7 +970,7 @@ function renderProjetos(){
       <td class="td-date ${entregue?'ok':diasCls}">${prazoFinalStr}</td>
       <td class="td-date">${fmt(p.prev_medicao)}</td>
       <td class="td-date ${p.medicao_real?'ok':''}">${fmt(p.medicao_real)}</td>
-      <td class="td-date ${execEnvioData(p)?'ok':execInfo(p).st==='atrasado'?'overdue':execInfo(p).st==='atencao'?'warn':''}">${fmt(execEnvioData(p)||execPrazo(p))}</td>
+      <td class="td-date ${execEnvioData(p)||execInfo(p).st==='legado'?'ok':execInfo(p).st==='atrasado'?'overdue':execInfo(p).st==='atencao'?'warn':''}">${execEnvioData(p)?fmt(execEnvioData(p)):execInfo(p).st==='legado'?'✓ fábrica':fmt(execPrazo(p))}</td>
       <td class="td-date ${p.conferido?'ok':''}">${fmt(p.conferido)}</td>
       <td class="td-muted">${p.pacote_ref||'—'}</td>
       <td class="td-date ${p.montado_em||p.montagem_entregue?'ok':''}">${fmt(p.montado_em||p.montagem_entregue)}</td>
@@ -1419,8 +1419,11 @@ const EXECUTIVOS=['Daniel'];
 function execObj(p){const o=confObj(p);return o.exec||{};}
 function execPrazo(p){const c=toISO(p.medicao_real);return c?addWorkdays(c,EXEC_DU):null;}
 function execEnvioData(p){const e=execObj(p);return(e.enviado&&e.enviado.data)||toISO(p.enviado_ajustado)||null;}
+// Projetos que já estavam na fábrica, montados ou entregues antes do botão "Enviado para fábrica" existir
+function execJaNaFabrica(p){const pc=pcpDoProjeto(p);return!!((pc&&(pc.ini_fab||pc.fim_fab))||p.montado_em||p.montagem_entregue);}
 function execInfo(p){
   const prazo=execPrazo(p),env=execEnvioData(p),e=execObj(p);
+  if(!env&&execJaNaFabrica(p))return{st:'legado',prazo,env:null,retornos:e.retornos||[]};
   const retornos=e.retornos||[];
   const emAjuste=retornos.length&&!retornos[retornos.length-1].reenviado;
   if(!prazo)return{st:'sem',prazo:null,env,retornos};
@@ -1432,7 +1435,7 @@ function execInfo(p){
   const rest=prazo>=hoje?networkDays(hoje,prazo):-networkDays(prazo,hoje);
   return{st:rest<0?'atrasado':rest<=3?'atencao':'pend',prazo,env:null,rest,retornos};
 }
-function execPendentes(){return DB.filter(p=>!isEntregue(p)&&p.medicao_real&&!execEnvioData(p));}
+function execPendentes(){return DB.filter(p=>!isEntregue(p)&&p.medicao_real&&!execEnvioData(p)&&!execJaNaFabrica(p));}
 function execDoMes(ym){return DB.filter(p=>{const d=execEnvioData(p);return d&&mesDe(d)===ym;});}
 function podeExec(){return usuarioLogado==='Admin'||EXECUTIVOS.includes(usuarioLogado);}
 function podeFabrica(){return usuarioLogado==='Admin'||usuarioLogado==='Marlony';}
@@ -1487,6 +1490,8 @@ function executivoHTML(id,p){
   let h='';
   if(!i.prazo){
     h+=linha('Prazo executivo',`<span style="font-size:12px;color:var(--text3)">começa após a conferência (${EXEC_DU} dias úteis)</span>`);
+  }else if(i.st==='legado'){
+    h+=linha('Prazo executivo',`<span style="font-size:12px;color:var(--text3)">projeto anterior ao registro de envio</span>`);
   }else{
     const cor=i.st==='atrasado'||i.st==='ok_atr'?'var(--red)':i.st==='atencao'?'var(--yellow)':'var(--green)';
     const extra=i.env?`${i.du} du utilizados`:i.rest<0?`${Math.abs(i.rest)} du em atraso`:`faltam ${i.rest} du`;
@@ -1498,6 +1503,8 @@ function executivoHTML(id,p){
     const c=e.enviado;
     env=`<span style="color:${i.st==='ok_atr'?'var(--yellow)':'var(--green)'};font-weight:600;font-size:12px">✅ ${c?execCarimboTxt(c):fmt(i.env)}</span>`+
       (c&&c.origem==='fabrica'?'<div style="font-size:10.5px;color:var(--yellow);margin-top:2px">registrado pela fábrica no recebimento</div>':'');
+  }else if(i.st==='legado'){
+    env=`<span style="color:var(--green);font-weight:600;font-size:12px">✅ já na fábrica</span><div style="font-size:10.5px;color:var(--text3);margin-top:2px">enviado antes do registro no controle</div>`;
   }else if(podeExec()&&p.medicao_real){
     env=`<button class="btn btn-primary" style="font-size:11px;padding:5px 12px" onclick="execEnviar(${id})">📤 Enviado para fábrica</button>`;
   }else{
@@ -1507,6 +1514,7 @@ function executivoHTML(id,p){
   // Recebimento
   let rec;
   if(e.recebido)rec=`<span style="color:var(--green);font-weight:600;font-size:12px">✅ ${execCarimboTxt(e.recebido)}</span>`;
+  else if(i.st==='legado'){const pc=pcpDoProjeto(p)||{};rec=`<span style="color:var(--green);font-weight:600;font-size:12px">✅ ${pc.ini_fab?'produção iniciada em '+fmt(pc.ini_fab):'já na fábrica'}</span>`;}
   else if(podeFabrica()&&p.medicao_real)rec=`<button class="btn btn-ghost" style="font-size:11px;padding:5px 12px" onclick="execReceber(${id})">📥 Recebido do executivo</button>`;
   else rec=`<span style="font-size:12px;color:var(--text3)">○ pendente <span style="opacity:.6">(Marlony)</span></span>`;
   h+=linha('Recebido na fábrica',rec);
