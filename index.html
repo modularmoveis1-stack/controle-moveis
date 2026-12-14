@@ -192,6 +192,50 @@ input[type="date"]{font-family:var(--mono);}
 .pcp-totals strong{color:#f97316;}
 /* seção entregues no dashboard */
 .section-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+/* ══ STATUS PARA O CLIENTE ══ */
+#scOverlay{position:fixed;inset:0;z-index:900;background:rgba(5,7,12,.72);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;}
+#scOverlay.aberto{display:flex;}
+.sc-modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;width:100%;max-width:960px;padding:18px;}
+.sc-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px;}
+.sc-alerta{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:var(--yellow);border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:12px;line-height:1.6;}
+.sc-cols{display:grid;grid-template-columns:440px 1fr;gap:18px;}
+@media(max-width:860px){.sc-cols{grid-template-columns:1fr;}}
+.sc-col-msg{display:flex;flex-direction:column;gap:8px;}
+.sc-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;}
+#scMsg{min-height:320px;flex:1;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:10px;font-family:var(--font);font-size:13px;line-height:1.5;resize:vertical;}
+#scTel{background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;font-size:13px;}
+.sc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.sc-hint{font-size:11px;color:var(--text3);}
+.sc-card{background:#fff;color:#1d2230;border-radius:16px;padding:22px 22px 16px;font-family:'DM Sans',sans-serif;width:100%;max-width:440px;}
+.sc-head{border-bottom:1px solid #eceef3;padding-bottom:12px;margin-bottom:6px;}
+.sc-brand{font-size:10px;letter-spacing:.28em;color:#8a90a2;font-weight:600;}
+.sc-title{font-size:20px;font-weight:700;margin-top:4px;}
+.sc-cli{font-size:15px;color:#3b4252;margin-top:2px;}
+.sc-upd{font-size:11px;color:#9aa0b0;margin-top:4px;}
+.sc-amb{padding:12px 0 6px;border-bottom:1px dashed #e6e8ee;}
+.sc-amb:last-of-type{border-bottom:none;}
+.sc-amb-t{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4f5668;margin-bottom:8px;}
+.sc-step{display:grid;grid-template-columns:22px 1fr auto;gap:8px;min-height:34px;}
+.sc-rail{position:relative;display:flex;justify-content:center;}
+.sc-dot{width:14px;height:14px;border-radius:50%;margin-top:2px;position:relative;z-index:1;}
+.sc-line{position:absolute;top:16px;bottom:-2px;width:2px;left:50%;transform:translateX(-50%);}
+.sc-t{font-size:13px;line-height:1.35;}
+.sc-t.ok{color:#1d2230;font-weight:500;}.sc-t.atual{color:#1d2230;font-weight:700;}.sc-t.prox{color:#a3a8b6;}
+.sc-sub{font-size:10.5px;color:#22a55a;margin-top:1px;}
+.sc-d{font-size:12px;font-family:'DM Mono',monospace;color:#4f5668;white-space:nowrap;padding-top:1px;}
+.sc-d.atual{color:#c98a00;font-family:'DM Sans',sans-serif;font-weight:600;}
+.sc-prazo{background:#f6f7fa;border-radius:10px;padding:10px 12px;margin:8px 0 6px;font-size:12.5px;}
+.sc-prazo-wait{color:#5b6274;line-height:1.5;}
+.sc-prazo-row{display:flex;justify-content:space-between;padding:2px 0;color:#5b6274;}
+.sc-prazo-row b{color:#1d2230;}
+.sc-prev{color:#1a7f45!important;}
+.sc-bar{height:7px;background:#e3e6ec;border-radius:9px;margin-top:8px;overflow:hidden;}
+.sc-bar span{display:block;height:100%;background:linear-gradient(90deg,#22a55a,#46c37b);border-radius:9px;}
+.sc-bar-lbl{font-size:11px;color:#8a90a2;margin-top:4px;text-align:right;}
+.sc-legend{display:flex;gap:14px;justify-content:center;font-size:11px;color:#6b7183;margin-top:12px;flex-wrap:wrap;}
+.sc-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+.sc-foot{text-align:center;font-size:10px;color:#a3a8b6;margin-top:6px;}
+.btn-status-cli{width:100%;margin-bottom:12px;justify-content:center;font-size:13px;padding:9px;}
 </style>
 </head>
 <body>
@@ -222,7 +266,7 @@ input[type="date"]{font-family:var(--mono);}
         <select id="login_usuario" style="margin-top:5px">
           <option value="">Selecione...</option>
           <option value="Jean">Jean</option><option value="Adriana">Adriana</option>
-          <option value="Lucas">Lucas</option><option value="Marlony">Marlony</option>
+          <option value="Daniel">Daniel</option><option value="Marlony">Marlony</option>
           <option value="Mateus">Mateus</option><option value="Helder">Helder</option>
           <option value="Admin">Admin</option>
         </select>
@@ -329,8 +373,8 @@ input[type="date"]{font-family:var(--mono);}
           <div class="table-wrap">
             <table><thead><tr>
               <th>Cliente</th><th>Ambiente</th><th>Consultor</th><th>Fechamento</th><th>Prazo Jean (du)</th>
-              <th>Prazo Final</th><th>Prev. Medição</th><th>Medição Real</th><th>Prev. Executivo</th>
-              <th>Conferido (Marlony)</th><th>Pacote</th><th>Agenda Entrega</th><th>Equipe</th>
+              <th>Prazo Final</th><th>Prev. Medição</th><th>Medição Real</th><th>Executivo</th>
+              <th>Conferido (Marlony)</th><th>Pacote</th><th>Montado em</th><th>Equipe</th>
               <th>Dias Prazo</th><th>Status</th><th></th>
             </tr></thead><tbody id="projetosBody"></tbody></table>
           </div>
@@ -347,7 +391,7 @@ input[type="date"]{font-family:var(--mono);}
             <h3>Dados da Negociação <span style="color:var(--accent);font-size:10px">(JEAN)</span></h3>
             <div class="step-input-grid">
               <div class="step-input-item"><label>Nome do Cliente *</label><input type="text" id="n_cliente" placeholder="Ex: Maria Silva"></div>
-              <div class="step-input-item"><label>Código SIS</label><input type="text" id="n_codigo_sis" placeholder="Ex: 00123"></div>
+              <div class="step-input-item"><label>Código SIS (cliente)</label><input type="text" id="n_codigo_sis" placeholder="Ex: 00123"></div>
               <div class="step-input-item"><label>Ambiente *</label><input type="text" id="n_ambiente" placeholder="Ex: Cozinha"></div>
               <div class="step-input-item"><label>Consultor *</label><input type="text" id="n_consultor" placeholder="Ex: Jean Veras"></div>
               <div class="step-input-item"><label>Prazo Entrega (dias úteis) *</label><input type="number" id="n_prazo_dias" value="55" min="1" step="1" placeholder="Ex: 55"></div>
@@ -772,9 +816,6 @@ function getStatus(p){
   }
   // Aguardando medição: fechamento preenchido, sem medição real
   if(p.fechamento&&!p.medicao_real){
-    const diffRet=p.prazo_retorno_conf?diffDays(p.prazo_retorno_conf):null;
-    if(diffRet!==null&&diffRet<0)return{key:'ag_medicao',label:'🔴 Retorno Conferência Atrasado',cls:'badge-red'};
-    if(diffRet!==null&&diffRet<=1)return{key:'ag_medicao',label:'🟡 Retorno Conferência Próximo',cls:'badge-yellow'};
     return{key:'ag_medicao',label:'📐 Ag. Medição',cls:'badge-teal'};
   }
   if(!p.prazo)return{key:'sem',label:'Sem prazo',cls:'badge-gray'};
@@ -786,7 +827,7 @@ function getStatus(p){
 }
 function isEntregue(p){return!!(p.montagem_entregue);}
 function isAgAprovacao(p){return!!(p.aprovacao_enviou&&!p.aprovacao_cliente);}
-function progresso(p){const steps=['medicao_real','aprovacao_cliente','conferido','agenda_entrega','montagem_entregue'];return Math.round((steps.filter(s=>p[s]).length/steps.length)*100);}
+function progresso(p){const pc=pcpDoProjeto(p)||{};const steps=[p.medicao_real,execEnvioData(p),pc.fim_fab,p.montado_em||p.montagem_entregue];return Math.round((steps.filter(Boolean).length/steps.length)*100);}
 
 // ══ MODAL LISTA ═══════════════════════════════════════════
 document.getElementById('mp-fechar').onclick=function(){document.getElementById('mp-overlay').classList.remove('aberto');};
@@ -826,6 +867,7 @@ function renderDashboard(){
   const eatr=entregues.filter(p=>getStatus(p).key==='entregue_atr').length;
   const pcpPend=PCP_DB.filter(r=>pcpStatus(r)==='pendente').length;
   const confMes=conferenciasDoMes(mesDe(hojeLocal())).length;
+  const execPend=execPendentes(),execAtr=execPend.filter(p=>execInfo(p).st==='atrasado').length,execAtt=execPend.filter(p=>execInfo(p).st==='atencao').length;
 
   document.getElementById('statsGrid').innerHTML=`
     <div class="stat-card" onclick="showPage('projetos');setTimeout(()=>{document.getElementById('filterStatus').value='';renderProjetos();},100)">
@@ -839,7 +881,9 @@ function renderDashboard(){
     <div class="stat-card clickable-teal" onclick="showPage('projetos');setTimeout(()=>{document.getElementById('filterStatus').value='ag_medicao';renderProjetos();abrirModal('ag_medicao');},120)">
       <div class="stat-label">📐 Ag. Medição</div><div class="stat-value teal">${agm}</div></div>
     <div class="stat-card" style="cursor:pointer;border-color:rgba(168,85,247,.4)" onclick="abrirModalConferencias()">
-      <div class="stat-label">🎯 Conferências no mês (Mateus)</div><div class="stat-value" style="color:var(--purple)">${confMes}</div></div>
+      <div class="stat-label">🎯 Conferências no mês (${CONFERENTE})</div><div class="stat-value" style="color:var(--purple)">${confMes}</div></div>
+    <div class="stat-card" style="cursor:pointer;border-color:${execAtr?'rgba(239,68,68,.5)':execAtt?'rgba(245,158,11,.5)':'rgba(249,115,22,.4)'}" onclick="abrirModalExecutivo()">
+      <div class="stat-label">✏️ Executivo pendente${execAtr?` <span style="color:var(--red)">(${execAtr} atrasado${execAtr>1?'s':''})</span>`:execAtt?` <span style="color:var(--yellow)">(${execAtt} vencendo)</span>`:''}</div><div class="stat-value" style="color:${execAtr?'var(--red)':execAtt?'var(--yellow)':'var(--orange)'}">${execPend.length}</div></div>
     <div class="stat-card" style="cursor:pointer" onclick="abrirModal('ag_aprovacao')">
       <div class="stat-label">🤝 Ag. Aprovação Cliente</div><div class="stat-value" style="color:var(--purple)">${agAp}</div></div>
     <div class="stat-card" style="cursor:pointer${pcpPend>0?';border-color:rgba(249,115,22,.4)':''}" onclick="abrirModal('pcp_pendente')">
@@ -926,10 +970,10 @@ function renderProjetos(){
       <td class="td-date ${entregue?'ok':diasCls}">${prazoFinalStr}</td>
       <td class="td-date">${fmt(p.prev_medicao)}</td>
       <td class="td-date ${p.medicao_real?'ok':''}">${fmt(p.medicao_real)}</td>
-      <td class="td-date">${fmt(p.prev_executivo)}</td>
+      <td class="td-date ${execEnvioData(p)?'ok':execInfo(p).st==='atrasado'?'overdue':execInfo(p).st==='atencao'?'warn':''}">${fmt(execEnvioData(p)||execPrazo(p))}</td>
       <td class="td-date ${p.conferido?'ok':''}">${fmt(p.conferido)}</td>
       <td class="td-muted">${p.pacote_ref||'—'}</td>
-      <td class="td-date ${p.agenda_entrega?'ok':''}">${fmt(p.agenda_entrega)}</td>
+      <td class="td-date ${p.montado_em||p.montagem_entregue?'ok':''}">${fmt(p.montado_em||p.montagem_entregue)}</td>
       <td class="td-muted">${p.equipe||'—'}</td>
       <td class="td-date ${entregue?'':diasCls}" style="font-weight:600">${entregue?'—':diasStr+' dias'}</td>
       <td><span class="badge ${st.cls}" style="cursor:pointer" onclick="event.stopPropagation();document.getElementById('filterStatus').value='${st.key==='entregue_ok'||st.key==='entregue_atr'?'entregue':st.key}';renderProjetos()">${st.label}</span></td>
@@ -940,7 +984,7 @@ function renderProjetos(){
 
 // ══ DETALHE ═══════════════════════════════════════════════
 // ══ PERMISSÕES POR ETAPA (quem pode marcar/editar) ═════════
-const PESSOA_COR={Jean:['79,123,255','#4f7bff'],Adriana:['20,184,166','#14b8a6'],Mateus:['168,85,247','#a855f7'],Lucas:['249,115,22','#f97316'],Marlony:['245,158,11','#f59e0b'],Helder:['34,197,94','#22c55e']};
+const PESSOA_COR={Jean:['79,123,255','#4f7bff'],Adriana:['20,184,166','#14b8a6'],Mateus:['168,85,247','#a855f7'],Daniel:['249,115,22','#f97316'],Marlony:['245,158,11','#f59e0b'],Helder:['34,197,94','#22c55e']};
 function podeEditar(owner){
   if(Array.isArray(owner))return usuarioLogado==='Admin'||owner.includes(usuarioLogado);
   return usuarioLogado==='Admin'||usuarioLogado===owner;
@@ -1003,7 +1047,8 @@ function typedRow(id,p,key,label,owner,type,placeholder){
   }
   return`<div class="step-row"><div class="step-label">${label}</div><div class="step-real">${input}</div></div>`;
 }
-// ══ CONFERÊNCIA (Mateus) — registro com prazo de 1 dia + contagem mensal para meta ══
+// ══ CONFERÊNCIA (Daniel) · registro com prazo de 1 dia + contagem mensal para meta ══
+const CONFERENTE='Daniel';
 // Regra:
 //  • Registro no mesmo dia da conferência → conta na meta do mês da conferência
 //  • Registro no dia seguinte (passou de 24h) → conta na meta do MÊS SEGUINTE
@@ -1031,11 +1076,17 @@ function confJanela(dataConf){
   const d=diasEntre(dataConf,hoje);
   if(d<0)return{ok:false,msg:'A data da conferência está no futuro.'};
   if(d===0)return{ok:true,tardio:false};
-  if(d===1)return{ok:true,tardio:true};
-  return{ok:false,bloqueado:true,msg:'Prazo de registro encerrado (mais de 1 dia). Somente o Admin consegue lançar esta conferência.'};
+  return{ok:true,tardio:true,dias:d};
+}
+function confAvisoAtraso(id){
+  const el=document.getElementById('conf_aviso_'+id),v=(document.getElementById('conf_data_'+id)||{}).value;
+  if(!el)return;
+  const d=v?diasEntre(v,hojeLocal()):0;
+  el.style.display=d>=1?'block':'none';
+  el.textContent=d>=1?`❗ Data digitada com atraso (${d} dia${d>1?'s':''} após a conferência)`:'';
 }
 function conferenciaMateusHTML(id,p){
-  const isAdmin=usuarioLogado==='Admin',isMateus=usuarioLogado==='Mateus';
+  const isAdmin=usuarioLogado==='Admin',isMateus=usuarioLogado===CONFERENTE;
   const o=confObj(p),reg=o.registro||null;
   const val=p.medicao_real?toISO(p.medicao_real):'';
   const mesAtual=mesDe(hojeLocal());
@@ -1049,7 +1100,7 @@ function conferenciaMateusHTML(id,p){
   if(val){
     const mesMeta=confMesMeta(p);
     const info=reg
-      ?(reg.tardio?`<span style="color:var(--yellow);font-size:11px">⏰ registro após 24h — conta em ${nomeMes(mesMeta)}</span>`:`<span style="color:var(--text3);font-size:11px">conta em ${nomeMes(mesMeta)}</span>`)
+      ?(reg.tardio?`<span style="color:var(--red);font-size:11px;font-weight:600">❗ Data digitada com atraso${reg.em?` (registrada em ${new Date(reg.em).toLocaleDateString('pt-BR')})`:''}</span><span style="color:var(--text3);font-size:11px">conta em ${nomeMes(mesMeta)}</span>`:`<span style="color:var(--text3);font-size:11px">conta em ${nomeMes(mesMeta)}</span>`)
       :(mesMeta?`<span style="color:var(--text3);font-size:11px">conta em ${nomeMes(mesMeta)}</span>`:'<span style="color:var(--text3);font-size:11px">sem conferência (móvel solto)</span>');
     if(isAdmin){
       box=`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
@@ -1076,21 +1127,22 @@ function conferenciaMateusHTML(id,p){
       <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" onclick="this.checked=false;registrarConferencia(${id})" style="width:16px;height:16px;cursor:pointer"><span style="font-size:11px;color:var(--text3)">marcar conferido</span></label>
     </div>`;
   }else if(isMateus){
-    const hoje=hojeLocal(),ontem=addWorkdaysCal(hoje,-1);
+    const hoje=hojeLocal();
     box=`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-      <input type="date" id="conf_data_${id}" value="${hoje}" min="${ontem}" max="${hoje}" style="font-size:12px;padding:3px 6px;width:140px">
+      <input type="date" id="conf_data_${id}" value="${hoje}" max="${hoje}" oninput="confAvisoAtraso(${id})" onchange="confAvisoAtraso(${id})" style="font-size:12px;padding:3px 6px;width:140px">
+      <span id="conf_aviso_${id}" style="font-size:11px;font-weight:600;color:var(--red);display:none">❗ Data digitada com atraso</span>
       <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" onclick="this.checked=false;registrarConferencia(${id})" style="width:16px;height:16px;cursor:pointer"><span style="font-size:11px;color:var(--text3)">marcar conferido</span></label>
-      <span style="font-size:10px;color:var(--text3)">Registre em até 1 dia após a conferência</span>
+      <span style="font-size:10px;color:var(--text3)">Registre no mesmo dia da conferência</span>
     </div>`;
   }else{
-    box=`<span style="font-size:12px;color:var(--text3)">○ pendente <span style="opacity:.6">(Mateus)</span></span>`;
+    box=`<span style="font-size:12px;color:var(--text3)">○ pendente <span style="opacity:.6">(${CONFERENTE})</span></span>`;
   }
   return contador+`<div class="step-row" style="align-items:flex-start"><div class="step-label">Conferido em</div><div class="step-real">${box}</div></div>`;
 }
 function addWorkdaysCal(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 async function registrarConferencia(id){
   const isAdmin=usuarioLogado==='Admin';
-  if(!isAdmin&&usuarioLogado!=='Mateus'){showToast('Somente o Mateus ou o Admin registram a conferência.');return;}
+  if(!isAdmin&&usuarioLogado!==CONFERENTE){showToast(`Somente o ${CONFERENTE} ou o Admin registram a conferência.`);return;}
   const p=DB.find(x=>x.id==id);if(!p)return;
   if(!isAdmin&&p.medicao_real){showToast('Conferência já registrada. Para corrigir, fale com o Admin.');return;}
   const data=(document.getElementById('conf_data_'+id)||{}).value||'';
@@ -1098,13 +1150,14 @@ async function registrarConferencia(id){
   let mes,tardio=false;
   if(isAdmin){
     mes=(document.getElementById('conf_mes_'+id)||{}).value||mesDe(data);
+    tardio=!!(confObj(p).registro&&confObj(p).registro.tardio);
   }else{
     const j=confJanela(data);
     if(!j.ok){showToast(j.bloqueado?'🔒 '+j.msg:j.msg);return;}
     tardio=j.tardio;
-    mes=tardio?mesSeguinte(mesDe(data)):mesDe(data);
+    mes=mesDe(data); // atraso fica só como aviso, a meta segue o mês da conferência
     const txt=tardio
-      ?`Conferência de ${fmt(data)} registrada após 24h.\nEla vai contar na meta de ${nomeMes(mes)}.\n\nConfirmar registro?`
+      ?`❗ Data digitada com atraso: conferência de ${fmt(data)}, registrada ${j.dias} dia(s) depois.\nConta na meta de ${nomeMes(mes)}.\n\nConfirmar registro?`
       :`Confirmar conferência em ${fmt(data)}?\nConta na meta de ${nomeMes(mes)}.`;
     if(!confirm(txt))return;
   }
@@ -1112,19 +1165,19 @@ async function registrarConferencia(id){
   o.registro={data,mes,tardio,por:usuarioLogado,em:new Date().toISOString()};
   const patch={
     medicao_real:data,
-    prev_executivo:addWorkdays(data,5),
+    prev_executivo:addWorkdays(data,EXEC_DU),
     prazo:p.prazo_dias?addWorkdays(data,p.prazo_dias):null,
     conf_checklist:JSON.stringify(o)
   };
   await updateFields(id,patch);
-  showToast(`✅ Conferência registrada — conta em ${nomeMes(mes)}.`);
+  showToast(`✅ Conferência registrada, conta em ${nomeMes(mes)}.`);
 }
 async function limparConferencia(id){
   if(usuarioLogado!=='Admin')return;
   const p=DB.find(x=>x.id==id);if(!p)return;
   if(!confirm('Limpar o registro de conferência deste projeto?'))return;
   const o=confObj(p);delete o.registro;
-  await updateFields(id,{medicao_real:null,prev_executivo:addWorkdays(p.prev_medicao,5),prazo:null,conf_checklist:JSON.stringify(o)});
+  await updateFields(id,{medicao_real:null,prev_executivo:addWorkdays(p.prev_medicao,EXEC_DU),prazo:null,conf_checklist:JSON.stringify(o)});
 }
 function abrirModalConferencias(){
   const ym=mesDe(hojeLocal());
@@ -1182,17 +1235,325 @@ function openDetail(id){
   return`<div class="detail-section ${cls}" style="margin-bottom:12px"><div class="detail-section-header">${title}</div>${rows}</div>`;
 };
   document.getElementById('dp-body').innerHTML=entregaBanner+
+    `<button class="btn btn-primary btn-status-cli" onclick="abrirStatusCliente(${id})">📲 Enviar status para o cliente</button>`+
     `<div class="detail-section" style="margin-bottom:12px;border-color:rgba(79,123,255,.3)"><div class="detail-section-header" style="background:rgba(79,123,255,.15);color:var(--accent)">🤝 Negociação <span style="font-size:10px;opacity:.8">(JEAN)</span></div>
-    `+typedRow(id,p,'codigo_sis','Código SIS','Jean')+`
+    `+typedRow(id,p,'codigo_sis','Código SIS (cliente)','Jean')+cliCodRow(id,p)+`
     `+typedRow(id,p,'prazo_dias','Prazo Entrega (dias úteis)','Jean','number')+`
     <div class="step-row"><div class="step-label">Prazo Final</div><span style="font-family:var(--mono);font-size:12px;font-weight:600;color:${p.prazo?(diff!==null&&diff<0?'var(--red)':diff!==null&&diff<=10?'var(--yellow)':'var(--green)'):'var(--text3)'}">${p.prazo?fmt(p.prazo):'aguarda medição real'}</span></div>
     `+dateRow(id,p,'fechamento','Fechado em','Jean')+`</div>`+
-    stepGroup('📅 Agendamento de Conferência',['Jean','Adriana'], dateRow(id,p,'medicao_agendada','Agendado em',['Jean','Adriana']))+
-    (p.prazo_retorno_conf&&!p.medicao_real?(()=>{const diffRet=diffDays(p.prazo_retorno_conf);const atrasado=diffRet<0,proximo=diffRet<=1;return atrasado||proximo?`<div style="padding:8px 14px;border-radius:8px;margin:-6px 0 12px;font-size:12px;font-weight:500;${atrasado?'background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:var(--red)':'background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--yellow)'}">${atrasado?`🔴 Prazo de retorno da conferência vencido há ${Math.abs(diffRet)} dia(s).`:`🟡 Prazo de retorno da conferência vence em ${diffRet} dia(s).`}</div>`:'';})():'')+
-    stepGroup('📐 Conferência','Mateus', conferenciaMateusHTML(id,p))+
-    stepGroup('🔧 Montagem',['Helder','Adriana'], dateRow(id,p,'agenda_entrega','Agendado Para (Montagem)','Adriana')+stepRow(id,p,'montado_em','Montado em','Helder')+typedRow(id,p,'equipe','Equipe','Helder','text','Ex: Tadeu e Lucas')+stepRow(id,p,'montagem_entregue','Checklist Finalizado','Helder'))+
+    stepGroup('📐 Conferência',CONFERENTE, conferenciaMateusHTML(id,p))+
+    stepGroup('✏️ Executivo · edição para fábrica',EXECUTIVOS, executivoHTML(id,p))+
+    stepGroup('🔧 Montagem','Helder', stepRow(id,{...p,montado_em:p.montado_em||p.montagem_entregue},'montado_em','Montado em','Helder')+typedRow(id,p,'equipe','Equipe','Helder','text','Ex: Tadeu e Yure'))+
     `<div style="padding:12px 0;display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-danger" onclick="deletarProjeto(${id})">🗑 Remover Projeto</button></div>`;
   document.getElementById('detailPanel').classList.add('open');
+}
+
+// ══ STATUS PARA O CLIENTE ═════════════════════════════════
+// Gera um cartão (imagem) e uma mensagem de WhatsApp com o andamento de cada ambiente do cliente.
+// Prazo: dias úteis (segunda a sexta, escala 5x2) contados a partir da conferência de medidas.
+function scEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function scCap(t){return String(t||'').toLowerCase().replace(/(^|\s)\S/g,s=>s.toUpperCase());}
+function scPrimeiroNome(t){return scCap((t||'').trim().split(/\s+/)[0]||'');}
+function scProjetosDoCliente(p){
+  const c=normTxt(p.cliente),cod=cliCodDe(p),k=contratoChave(p);
+  const lista=DB.filter(x=>(cod?normCod(cliCodDe(x))===normCod(cod):normTxt(x.cliente)===c)&&contratoChave(x)===k);
+  const abertos=lista.filter(x=>!isEntregue(x));
+  return abertos.length?abertos:[p];
+}
+function scEtapas(p){
+  const pc=pcpDoProjeto(p)||{};
+  const et=[
+    {t:'Contrato fechado',d:p.fechamento},
+    {t:'Conferência de medidas realizada',d:p.medicao_real,sub:'início da contagem do prazo',subAnd:'aguardando a visita'},
+    {t:'Projeto executivo',d:execEnvioData(p),subAnd:'em elaboração'}
+  ];
+  if(p.aprovacao_enviou||p.aprovacao_cliente)et.push({t:'Aprovação do projeto',d:p.aprovacao_cliente,andamento:!!(p.aprovacao_enviou&&!p.aprovacao_cliente),subAnd:'aguardando seu retorno'});
+  et.push({t:'Produção na fábrica',d:pc.fim_fab,andamento:!!(pc.ini_fab&&!pc.fim_fab),subAnd:pc.ini_fab?'iniciada em '+fmt(pc.ini_fab):''});
+  et.push({t:'Montagem concluída',d:p.montado_em||p.montagem_entregue});
+  let ult=-1;et.forEach((e,i)=>{if(e.d)ult=i;else if(e.andamento)ult=Math.max(ult,i-1);});
+  et.forEach((e,i)=>{
+    if(i<=ult)e.st='ok';
+    else if(i===ult+1||e.andamento)e.st='atual';
+    else e.st='prox';
+  });
+  return et;
+}
+function scPrazo(p){
+  const total=parseInt(p.prazo_dias,10)||55;
+  const conf=toISO(p.medicao_real);
+  if(!conf)return{conf:null,total};
+  const prev=toISO(p.prazo)||addWorkdays(conf,total);
+  const hoje=hojeLocal();
+  const decorridos=Math.max(0,Math.min(total,hoje>conf?networkDays(conf,hoje):0));
+  const restantes=prev>=hoje?networkDays(hoje,prev):-networkDays(prev,hoje);
+  return{conf,total,prev,decorridos,restantes,pct:Math.round(decorridos/total*100),entregue:isEntregue(p)};
+}
+function scCor(st){return st==='ok'?'#22a55a':st==='atual'?'#f2b01e':'#cfd3dc';}
+function scEmoji(st){return st==='ok'?'🟢':st==='atual'?'🟡':'⚪';}
+function scDataTxt(e){
+  if(e.d)return(e.prefixo||'')+fmt(e.d);
+  if(e.st==='atual')return e.subAnd||'em andamento';
+  return'';
+}
+function scCardHTML(lista){
+  const nome=scCap(lista[0].cliente);
+  const blocos=lista.map(p=>{
+    const et=scEtapas(p),pz=scPrazo(p);
+    const linhas=et.map((e,i)=>`
+      <div class="sc-step">
+        <div class="sc-rail"><span class="sc-dot" style="background:${scCor(e.st)};${e.st==='atual'?'box-shadow:0 0 0 4px rgba(242,176,30,.22)':''}"></span>${i<et.length-1?`<span class="sc-line" style="background:${e.st==='ok'?'#22a55a':'#e3e6ec'}"></span>`:''}</div>
+        <div class="sc-txt"><div class="sc-t ${e.st}">${e.t}</div>${e.sub&&e.d?`<div class="sc-sub">${e.sub}</div>`:''}</div>
+        <div class="sc-d ${e.st}">${scEsc(scDataTxt(e))}</div>
+      </div>`).join('');
+    const prazoBox=pz.conf
+      ?`<div class="sc-prazo">
+          <div class="sc-prazo-row"><span>Conferência de medidas</span><b>${fmt(pz.conf)}</b></div>
+          <div class="sc-prazo-row"><span>Prazo de produção</span><b>${pz.total} dias úteis</b></div>
+          <div class="sc-prazo-row"><span>Previsão de entrega</span><b class="sc-prev">${fmt(pz.prev)}</b></div>
+          ${pz.entregue?'':`<div class="sc-bar"><span style="width:${pz.pct}%"></span></div><div class="sc-bar-lbl">${pz.decorridos} de ${pz.total} dias úteis percorridos</div>`}
+        </div>`
+      :`<div class="sc-prazo sc-prazo-wait">O prazo de <b>${pz.total} dias úteis</b> começa a contar a partir da conferência de medidas.</div>`;
+    return`<div class="sc-amb"><div class="sc-amb-t">${scEsc(scCap(p.ambiente))}</div>${linhas}${prazoBox}</div>`;
+  }).join('');
+  return`<div class="sc-card" id="scCard">
+    <div class="sc-head"><div class="sc-brand">MODULAR MÓVEIS</div><div class="sc-title">Status do seu projeto</div><div class="sc-cli">${scEsc(nome)}</div><div class="sc-upd" style="color:#4f5668;font-weight:600">${scEsc(contratoNome(lista[0]))}${cliCodDe(lista[0])?' · código '+scEsc(cliCodDe(lista[0])):''}</div><div class="sc-upd">Atualizado em ${fmt(hojeLocal())}</div></div>
+    ${blocos}
+    <div class="sc-legend"><span><i style="background:#22a55a"></i>Concluído</span><span><i style="background:#f2b01e"></i>Em andamento</span><span><i style="background:#cfd3dc"></i>Próxima etapa</span></div>
+    <div class="sc-foot">Dias úteis: segunda a sexta-feira</div>
+  </div>`;
+}
+function scMensagem(lista){
+  const nome=scPrimeiroNome(lista[0].cliente);
+  let m=`Olá, ${nome}! Tudo bem? 😊\nSegue o status do seu projeto com a *Modular Móveis* (${contratoNome(lista[0])}):\n`;
+  lista.forEach(p=>{
+    const et=scEtapas(p),pz=scPrazo(p);
+    m+=`\n🛋️ *${scCap(p.ambiente)}*\n`;
+    et.forEach(e=>{const d=scDataTxt(e);m+=`${scEmoji(e.st)} ${e.t}${d?(e.d&&e.prefixo?' ':': ')+d:''}\n`;});
+    if(pz.conf){
+      m+=`\n📐 Conferência de medidas: ${fmt(pz.conf)}\n⏱️ Prazo: ${pz.total} dias úteis a partir da conferência (segunda a sexta)\n📅 Previsão de entrega: *${fmt(pz.prev)}*\n`;
+      if(!pz.entregue)m+=`✅ Já percorremos ${pz.decorridos} de ${pz.total} dias úteis\n`;
+    }else{
+      m+=`\n⏱️ O prazo de ${pz.total} dias úteis começa a contar a partir da conferência de medidas.\n`;
+    }
+  });
+  m+=`\nLegenda: 🟢 concluído · 🟡 em andamento · ⚪ próxima etapa\n`;
+  const cod=cliCodDe(lista[0]);
+  if(cod)m+=`\n🔑 Acompanhe quando quiser em:\n${portalLink(cod)}\nSeu código de cliente: *${cod}*\n`;
+  m+=`\nQualquer dúvida, estamos à disposição. Obrigado pela confiança! 🙏`;
+  return m;
+}
+function scAlertasInternos(lista){
+  const av=[];
+  lista.forEach(p=>{const pz=scPrazo(p);if(pz.conf&&!pz.entregue&&pz.restantes<0)av.push(`${scCap(p.ambiente)}: previsão de ${fmt(pz.prev)} já passou (${Math.abs(pz.restantes)} dia(s) útil(eis)). Revise a mensagem antes de enviar.`);
+    else if(pz.conf&&!pz.entregue&&pz.restantes<=10)av.push(`${scCap(p.ambiente)}: faltam ${pz.restantes} dia(s) útil(eis) para a previsão.`);});
+  return av;
+}
+async function abrirStatusCliente(id){
+  const p=DB.find(x=>x.id==id);if(!p)return;
+  const lista=scProjetosDoCliente(p);
+  let ov=document.getElementById('scOverlay');
+  if(!ov){ov=document.createElement('div');ov.id='scOverlay';ov.onclick=e=>{if(e.target===ov)fecharStatusCliente();};document.body.appendChild(ov);}
+  const tel=(localStorage.getItem('sc_tel_'+normTxt(p.cliente))||'');
+  const av=scAlertasInternos(lista);
+  ov.innerHTML=`<div class="sc-modal">
+    <div class="sc-modal-head"><b>📲 Status para o cliente</b><button class="btn btn-ghost" style="font-size:12px;padding:4px 10px" onclick="fecharStatusCliente()">Fechar</button></div>
+    ${av.length?`<div class="sc-alerta">⚠️ Uso interno:<br>${av.map(scEsc).join('<br>')}</div>`:''}
+    <div class="sc-cols">
+      <div class="sc-col-card">${scCardHTML(lista)}</div>
+      <div class="sc-col-msg">
+        <label class="sc-lbl">Mensagem (pode editar antes de enviar)</label>
+        <textarea id="scMsg">${scEsc(scMensagem(lista))}</textarea>
+        <label class="sc-lbl">WhatsApp do cliente (com DDD)</label>
+        <input id="scTel" type="tel" placeholder="Ex: 86 99999-0000" value="${scEsc(tel)}">
+        <div class="sc-acts">
+          <button class="btn btn-primary" onclick="scEnviarWhats()">💬 Abrir no WhatsApp</button>
+          <button class="btn btn-ghost" onclick="scCopiar()">📋 Copiar mensagem</button>
+          <button class="btn btn-ghost" onclick="scImagem()">🖼️ Baixar imagem</button>
+        </div>
+        <div class="sc-hint">Dica: baixe a imagem e envie junto com a mensagem. No celular, o botão da imagem abre direto o compartilhamento.</div>
+      </div>
+    </div></div>`;
+  ov.dataset.cliente=normTxt(p.cliente);
+  ov.classList.add('aberto');
+}
+function fecharStatusCliente(){const ov=document.getElementById('scOverlay');if(ov)ov.classList.remove('aberto');}
+function scCopiar(){const t=document.getElementById('scMsg').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>showToast('Mensagem copiada!')).catch(()=>{const ta=document.getElementById('scMsg');ta.select();document.execCommand('copy');showToast('Mensagem copiada!');});}
+function scEnviarWhats(){
+  const t=document.getElementById('scMsg').value;
+  let tel=(document.getElementById('scTel').value||'').replace(/\D/g,'');
+  const ov=document.getElementById('scOverlay');
+  if(tel){localStorage.setItem('sc_tel_'+ov.dataset.cliente,document.getElementById('scTel').value);if(tel.length<=11)tel='55'+tel;}
+  window.open((tel?'https://wa.me/'+tel:'https://wa.me/')+'?text='+encodeURIComponent(t),'_blank');
+}
+function scCarregarH2C(){
+  if(window.html2canvas)return Promise.resolve();
+  return new Promise((ok,err)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=ok;s.onerror=()=>err(new Error('Falha ao carregar gerador de imagem'));document.head.appendChild(s);});
+}
+async function scImagem(){
+  try{
+    showToast('Gerando imagem…');
+    await scCarregarH2C();
+    const card=document.getElementById('scCard');
+    const canvas=await html2canvas(card,{scale:2,backgroundColor:'#ffffff'});
+    const nome='status-'+(document.getElementById('scOverlay').dataset.cliente||'cliente').replace(/\s+/g,'-')+'.png';
+    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+    const file=new File([blob],nome,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){
+      await navigator.share({files:[file],text:document.getElementById('scMsg').value});return;
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();
+    showToast('Imagem baixada!');
+  }catch(e){if(e&&e.name!=='AbortError')showToast('Erro: '+e.message);}
+}
+
+
+// ══ EXECUTIVO (EDIÇÃO PARA FÁBRICA) ═══════════════════════
+// Prazo: EXEC_DU dias úteis após a conferência de medidas.
+// Envio registrado por clique (data e hora automáticas). Se o executivo esquecer,
+// o recebimento confirmado pela fábrica (Marlony) passa a valer como envio.
+const EXEC_DU=15;
+const EXECUTIVOS=['Daniel'];
+function execObj(p){const o=confObj(p);return o.exec||{};}
+function execPrazo(p){const c=toISO(p.medicao_real);return c?addWorkdays(c,EXEC_DU):null;}
+function execEnvioData(p){const e=execObj(p);return(e.enviado&&e.enviado.data)||toISO(p.enviado_ajustado)||null;}
+function execInfo(p){
+  const prazo=execPrazo(p),env=execEnvioData(p),e=execObj(p);
+  const retornos=e.retornos||[];
+  const emAjuste=retornos.length&&!retornos[retornos.length-1].reenviado;
+  if(!prazo)return{st:'sem',prazo:null,env,retornos};
+  if(env){
+    const du=networkDays(toISO(p.medicao_real),env);
+    return{st:env<=prazo?'ok':'ok_atr',prazo,env,du,retornos,emAjuste,origem:e.enviado&&e.enviado.origem};
+  }
+  const hoje=hojeLocal();
+  const rest=prazo>=hoje?networkDays(hoje,prazo):-networkDays(prazo,hoje);
+  return{st:rest<0?'atrasado':rest<=3?'atencao':'pend',prazo,env:null,rest,retornos};
+}
+function execPendentes(){return DB.filter(p=>!isEntregue(p)&&p.medicao_real&&!execEnvioData(p));}
+function execDoMes(ym){return DB.filter(p=>{const d=execEnvioData(p);return d&&mesDe(d)===ym;});}
+function podeExec(){return usuarioLogado==='Admin'||EXECUTIVOS.includes(usuarioLogado);}
+function podeFabrica(){return usuarioLogado==='Admin'||usuarioLogado==='Marlony';}
+async function execSalvar(id,fn,extra){
+  const p=DB.find(x=>x.id==id);if(!p)return;
+  const o=confObj(p);o.exec=o.exec||{};fn(o.exec);
+  await updateFields(id,{conf_checklist:JSON.stringify(o),...(extra||{})});
+  openDetail(id);renderDashboard();
+}
+function execCarimbo(origem){return{data:hojeLocal(),hora:nowTime(),por:usuarioLogado,origem};}
+async function execEnviar(id){
+  if(!podeExec()){showToast('Somente o executivo ou o Admin registram o envio.');return;}
+  const p=DB.find(x=>x.id==id);if(!p)return;
+  if(!p.medicao_real){showToast('Registre a conferência de medidas antes do envio.');return;}
+  if(execEnvioData(p)){showToast('Envio já registrado.');return;}
+  if(!confirm(`Confirmar envio de "${p.cliente} / ${p.ambiente}" para a fábrica hoje, ${fmt(hojeLocal())} às ${nowTime()}?`))return;
+  await execSalvar(id,e=>{e.enviado=execCarimbo('executivo');},{enviado_ajustado:hojeLocal()});
+  showToast('📤 Envio para a fábrica registrado!');
+}
+async function execReceber(id){
+  if(!podeFabrica()){showToast('Somente o Marlony ou o Admin confirmam o recebimento.');return;}
+  const p=DB.find(x=>x.id==id);if(!p)return;
+  const semEnvio=!execEnvioData(p);
+  const txt=semEnvio?'O executivo ainda está sem registro de envio.\nAo confirmar, a data de hoje passa a valer como envio (registrado pela fábrica).\n\nConfirmar recebimento?':'Confirmar recebimento do projeto na fábrica hoje?';
+  if(!confirm(txt))return;
+  await execSalvar(id,e=>{e.recebido=execCarimbo('fabrica');if(semEnvio)e.enviado=execCarimbo('fabrica');},semEnvio?{enviado_ajustado:hojeLocal()}:null);
+  showToast('📥 Recebimento confirmado!');
+}
+async function execRetorno(id){
+  if(!podeFabrica()){showToast('Somente o Marlony ou o Admin registram retorno para ajuste.');return;}
+  const motivo=prompt('Motivo do retorno para ajuste (ex: medida divergente, falta de ferragem, peça sem fita):');
+  if(motivo===null)return;
+  if(!motivo.trim()){showToast('Descreva o motivo do retorno.');return;}
+  await execSalvar(id,e=>{e.retornos=e.retornos||[];e.retornos.push({...execCarimbo('fabrica'),motivo:motivo.trim(),reenviado:null});});
+  showToast('🔁 Retorno para ajuste registrado.');
+}
+async function execReenviar(id){
+  if(!podeExec()){showToast('Somente o executivo ou o Admin registram o reenvio.');return;}
+  if(!confirm('Confirmar reenvio do projeto ajustado para a fábrica?'))return;
+  await execSalvar(id,e=>{const r=e.retornos[e.retornos.length-1];r.reenviado=execCarimbo('executivo');});
+  showToast('📤 Reenvio registrado!');
+}
+async function execLimpar(id){
+  if(usuarioLogado!=='Admin')return;
+  if(!confirm('Limpar todos os registros do executivo deste projeto?'))return;
+  await execSalvar(id,e=>{delete e.enviado;delete e.recebido;delete e.retornos;},{enviado_ajustado:null});
+}
+function execCarimboTxt(c){return c?`${fmt(c.data)} às ${c.hora||''} <span style="opacity:.6">(${scEsc(c.por||'')})</span>`:'';}
+function executivoHTML(id,p){
+  const i=execInfo(p),e=execObj(p);
+  const linha=(lbl,html)=>`<div class="step-row" style="align-items:flex-start"><div class="step-label">${lbl}</div><div class="step-real">${html}</div></div>`;
+  let h='';
+  if(!i.prazo){
+    h+=linha('Prazo executivo',`<span style="font-size:12px;color:var(--text3)">começa após a conferência (${EXEC_DU} dias úteis)</span>`);
+  }else{
+    const cor=i.st==='atrasado'||i.st==='ok_atr'?'var(--red)':i.st==='atencao'?'var(--yellow)':'var(--green)';
+    const extra=i.env?`${i.du} du utilizados`:i.rest<0?`${Math.abs(i.rest)} du em atraso`:`faltam ${i.rest} du`;
+    h+=linha('Prazo executivo',`<span style="font-family:var(--mono);font-size:12px;font-weight:600;color:${cor}">${fmt(i.prazo)}</span> <span style="font-size:11px;color:${cor}">· ${extra}</span>`);
+  }
+  // Envio
+  let env;
+  if(e.enviado||i.env){
+    const c=e.enviado;
+    env=`<span style="color:${i.st==='ok_atr'?'var(--yellow)':'var(--green)'};font-weight:600;font-size:12px">✅ ${c?execCarimboTxt(c):fmt(i.env)}</span>`+
+      (c&&c.origem==='fabrica'?'<div style="font-size:10.5px;color:var(--yellow);margin-top:2px">registrado pela fábrica no recebimento</div>':'');
+  }else if(podeExec()&&p.medicao_real){
+    env=`<button class="btn btn-primary" style="font-size:11px;padding:5px 12px" onclick="execEnviar(${id})">📤 Enviado para fábrica</button>`;
+  }else{
+    env=`<span style="font-size:12px;color:var(--text3)">○ pendente <span style="opacity:.6">(${EXECUTIVOS.join(' / ')})</span></span>`;
+  }
+  h+=linha('Enviado para fábrica',env);
+  // Recebimento
+  let rec;
+  if(e.recebido)rec=`<span style="color:var(--green);font-weight:600;font-size:12px">✅ ${execCarimboTxt(e.recebido)}</span>`;
+  else if(podeFabrica()&&p.medicao_real)rec=`<button class="btn btn-ghost" style="font-size:11px;padding:5px 12px" onclick="execReceber(${id})">📥 Recebido do executivo</button>`;
+  else rec=`<span style="font-size:12px;color:var(--text3)">○ pendente <span style="opacity:.6">(Marlony)</span></span>`;
+  h+=linha('Recebido na fábrica',rec);
+  // Retornos
+  const rs=e.retornos||[];
+  let ret=rs.length?rs.map((r,k)=>`<div style="font-size:11.5px;margin-bottom:4px"><b style="color:var(--orange)">🔁 ${k+1}º retorno</b> ${execCarimboTxt(r)}<br><span style="color:var(--text2)">${scEsc(r.motivo)}</span>${r.reenviado?`<br><span style="color:var(--green)">📤 reenviado ${execCarimboTxt(r.reenviado)}</span>`:'<br><span style="color:var(--yellow)">em ajuste</span>'}</div>`).join(''):'<span style="font-size:12px;color:var(--text3)">nenhum até agora 👏</span>';
+  const btns=[];
+  if(e.recebido&&podeFabrica()&&!(rs.length&&!rs[rs.length-1].reenviado))btns.push(`<button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="execRetorno(${id})">🔁 Voltou para ajuste</button>`);
+  if(rs.length&&!rs[rs.length-1].reenviado&&podeExec())btns.push(`<button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="execReenviar(${id})">📤 Reenviar ajustado</button>`);
+  if(usuarioLogado==='Admin'&&(e.enviado||e.recebido||rs.length))btns.push(`<button class="btn btn-danger" style="font-size:11px;padding:4px 10px" onclick="execLimpar(${id})">Limpar registros</button>`);
+  h+=linha('Retornos para ajuste',ret+(btns.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${btns.join('')}</div>`:''));
+  return h;
+}
+function abrirModalExecutivo(){
+  const lista=execPendentes().map(p=>({p,i:execInfo(p)})).sort((a,b)=>(a.i.prazo||'').localeCompare(b.i.prazo||''));
+  const ym=mesDe(hojeLocal()),mes=execDoMes(ym),noPrazo=mes.filter(p=>execInfo(p).st==='ok').length;
+  const pct=mes.length?Math.round(noPrazo/mes.length*100):0;
+  const ret=mes.reduce((s,p)=>s+(execObj(p).retornos||[]).length,0);
+  document.getElementById('mp-titulo').innerHTML=`✏️ Executivo pendente (${lista.length})<div style="font-size:12px;font-weight:400;color:var(--text2);margin-top:4px">${nomeMes(ym)}: ${mes.length} enviado(s), ${noPrazo} no prazo (${pct}%), ${ret} retorno(s) para ajuste · prazo ${EXEC_DU} dias úteis após a conferência</div>`;
+  document.getElementById('mp-thead').innerHTML='<th>Cliente</th><th>Ambiente</th><th>Conferência</th><th>Prazo executivo</th><th>Dias úteis</th>';
+  document.getElementById('mp-corpo').innerHTML=lista.length
+    ?lista.map(({p,i})=>{const cor=i.st==='atrasado'?'color:#fca5a5':i.st==='atencao'?'color:#fcd34d':'color:#86efac';const txt=i.rest<0?`${i.rest} du atrasado`:i.rest===0?'vence hoje':`faltam ${i.rest}`;return`<tr style="cursor:pointer" onclick="document.getElementById('mp-overlay').classList.remove('aberto');openDetail(${p.id})"><td><b>${p.cliente}</b></td><td>${p.ambiente}</td><td style="font-family:monospace">${fmt(p.medicao_real)}</td><td style="font-family:monospace">${fmt(i.prazo)}</td><td style="font-family:monospace;font-weight:600;${cor}">${txt}</td></tr>`;}).join('')
+    :'<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--text2)">Tudo enviado para a fábrica 🎉</td></tr>';
+  document.getElementById('mp-overlay').classList.add('aberto');
+}
+
+
+// ══ CÓDIGO DO CLIENTE (Código SIS) + PORTAL ═══════════════
+// O código de controle do cliente é o Código SIS, o mesmo em todos os contratos dele.
+// Cada contrato é identificado pela data de fechamento.
+const PORTAL_PAGINA='https://modularmoveis1-stack.github.io/controle-moveis/cliente.html';
+function normCod(c){c=String(c==null?'':c).trim().toUpperCase().replace(/\s+/g,'');return/^\d+$/.test(c)?String(parseInt(c,10)):c;}
+function cliCodDe(p){return String(p.codigo_sis==null?'':p.codigo_sis).trim();}
+function portalLink(cod){return PORTAL_PAGINA+'?c='+encodeURIComponent(cod);}
+function copiarAcessoPortal(id){
+  const p=DB.find(x=>x.id==id);if(!p)return;const c=cliCodDe(p);if(!c)return;
+  const t=`Acompanhe seu projeto Modular Móveis quando quiser:\n${portalLink(c)}\nSeu código de cliente: *${c}*`;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>showToast('Acesso copiado!')).catch(()=>prompt('Copie o acesso:',t));
+}
+// Novo Projeto: cliente que já existe recebe o mesmo Código SIS automaticamente
+(function(){const n=document.getElementById('n_cliente'),c=document.getElementById('n_codigo_sis');if(!n||!c)return;
+  n.addEventListener('change',()=>{if(c.value.trim())return;const q=DB.find(x=>normTxt(x.cliente)===normTxt(n.value)&&cliCodDe(x));if(q){c.value=cliCodDe(q);showToast('Cliente já cadastrado: Código SIS '+cliCodDe(q)+' preenchido.');}});})();
+function contratoChave(p){return'F'+(toISO(p.fechamento)||'');}
+function contratoNome(p){return`Contrato de ${fmt(p.fechamento)}`;}
+function cliCodRow(id,p){
+  const c=cliCodDe(p);
+  const outros=DB.filter(x=>x.id!=id&&(c?normCod(cliCodDe(x))===normCod(c):normTxt(x.cliente)===normTxt(p.cliente)));
+  const contratos=[...new Set(outros.filter(x=>contratoChave(x)!==contratoChave(p)).map(contratoNome))];
+  return(c?`<div class="step-row"><div class="step-label">Portal do cliente</div><div class="step-real"><button class="btn btn-ghost" style="font-size:10px;padding:2px 8px" onclick="copiarAcessoPortal(${id})">📋 copiar acesso</button></div></div>`:'')+
+    (contratos.length?`<div class="step-row"><div class="step-label">Outros contratos</div><div class="step-real" style="font-size:11.5px;color:var(--text2)">${contratos.map(scEsc).join(' · ')}</div></div>`:'');
 }
 function closeDetail(){document.getElementById('detailPanel').classList.remove('open');}
 
@@ -1201,14 +1562,16 @@ async function updateField(id,key,val){
   const patch={};
   if(key==='prazo_dias'){const n=parseInt(val,10);patch.prazo_dias=n>0?n:null;}else patch[key]=val===''?null:val;
   if(key==='fechamento')patch.prev_medicao=val?addWorkdays(val,5):null;
-  if(key==='medicao_real'){patch.prev_executivo=addWorkdays(val||p.prev_medicao,5);patch.prazo=val&&p.prazo_dias?addWorkdays(val,p.prazo_dias):null;}
+  if(key==='medicao_real'){patch.prev_executivo=addWorkdays(val||p.prev_medicao,EXEC_DU);patch.prazo=val&&p.prazo_dias?addWorkdays(val,p.prazo_dias):null;}
   if(key==='medicao_agendada')patch.prazo_retorno_conf=val?addWorkdays(val,3):null;
   if(key==='prazo_dias'){patch.prazo=p.medicao_real&&patch.prazo_dias?addWorkdays(p.medicao_real,patch.prazo_dias):null;}
   if(key==='exec_final')patch.prev_ajuste=addWorkdays(val,5);
   if(key==='ajuste_fim')patch.prev_material=addWorkdays(val,5);
   if(key==='disp_adriana')patch.prev_agendamento=val?addWorkdays(val,10):null;
   // Quando entregar, auto-lançar no PCP e notificar
-  if(key==='montagem_entregue'&&val){
+  // "Montado em" finaliza o projeto (entregue)
+  if(key==='montado_em')patch.montagem_entregue=val||null;
+  if((key==='montagem_entregue'||key==='montado_em')&&val){
     const pf=toISO(p.prazo),ef=toISO(val);
     const dentroFora=pf&&ef&&ef<=pf;
     setTimeout(()=>showToast(dentroFora?`✅ ${p.cliente} entregue NO PRAZO!`:`⚠️ ${p.cliente} entregue FORA DO PRAZO.`),200);
@@ -1555,7 +1918,7 @@ function previewRelatorio(){
         <th style="${thStyle}">Cliente</th><th style="${thStyle}">Ambiente</th>
         <th style="${thStyle}">Consultor</th><th style="${thStyle}">Fechamento</th>
         <th style="${thStyle}">Prazo Final</th><th style="${thStyle}">Medição Real</th>
-        <th style="${thStyle}">Agenda Entrega</th><th style="${thStyle}">Montagem</th><th style="${thStyle}">Status</th>
+        <th style="${thStyle}">Montado em</th><th style="${thStyle}">Equipe</th><th style="${thStyle}">Status</th>
       </tr></thead><tbody>`;
     lista.forEach(p=>{
       const st=getStatus(p);
@@ -1565,8 +1928,8 @@ function previewRelatorio(){
         <td style="${tdStyle};font-family:monospace">${fmt(p.fechamento)}</td>
         <td style="${tdStyle};font-family:monospace;font-weight:600">${p.prazo?fmt(p.prazo):'—'}</td>
         <td style="${tdStyle};font-family:monospace">${fmt(p.medicao_real)}</td>
-        <td style="${tdStyle};font-family:monospace">${fmt(p.agenda_entrega)}</td>
-        <td style="${tdStyle};font-family:monospace;color:${p.montagem_entregue?'#22c55e':'#555d7a'}">${fmt(p.montagem_entregue)}</td>
+        <td style="${tdStyle};font-family:monospace">${fmt(p.montado_em||p.montagem_entregue)}</td>
+        <td style="${tdStyle}">${p.equipe||'—'}</td>
         <td style="${tdStyle}">${st.label}</td></tr>`;
     });
     html+=`</tbody></table>`;
@@ -1602,8 +1965,8 @@ function exportarCSV(){
     csv='Cliente,Ambiente,Mês,M²,Início Fab.,Fim Fab.,Status\n';
     relCache.forEach(r=>{csv+=`"${r.cliente}","${r.ambiente}","${r.mes||''}","${r.m2||''}","${r.ini_fab?fmt(r.ini_fab):''}","${r.fim_fab?fmt(r.fim_fab):''}","${pcpStatus(r)}"\n`;});
   } else {
-    csv='Cliente,Ambiente,Consultor,Fechamento,Prazo Final,Medição Real,Agenda Entrega,Montagem Entregue,Status\n';
-    relCache.forEach(p=>{const st=getStatus(p);csv+=`"${p.cliente||''}","${p.ambiente||''}","${p.consultor||''}","${fmt(p.fechamento)}","${p.prazo?fmt(p.prazo):''}","${fmt(p.medicao_real)}","${fmt(p.agenda_entrega)}","${fmt(p.montagem_entregue)}","${st.label}"\n`;});
+    csv='Cliente,Ambiente,Consultor,Fechamento,Prazo Final,Medição Real,Montado em,Equipe,Status\n';
+    relCache.forEach(p=>{const st=getStatus(p);csv+=`"${p.cliente||''}","${p.ambiente||''}","${p.consultor||''}","${fmt(p.fechamento)}","${p.prazo?fmt(p.prazo):''}","${fmt(p.medicao_real)}","${fmt(p.montado_em||p.montagem_entregue)}","${p.equipe||''}","${st.label}"\n`;});
   }
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
@@ -1639,7 +2002,7 @@ async function salvarProjeto(){
 }
 
 // ══ LOGIN ═════════════════════════════════════════════════
-const USUARIOS={'Jean':'jean123','Adriana':'adriana123','Lucas':'lucas123','Marlony':'marlony123','Mateus':'mateus123','Helder':'helder123','Admin':'moveis2024'};
+const USUARIOS={'Jean':'jean123','Adriana':'adriana123','Daniel':'daniel123','Marlony':'marlony123','Mateus':'mateus123','Helder':'helder123','Admin':'moveis2024'};
 let usuarioLogado=null;
 function fazerLogin(){
   const usuario=document.getElementById('login_usuario').value,senha=document.getElementById('login_senha').value,msg=document.getElementById('login_msg');

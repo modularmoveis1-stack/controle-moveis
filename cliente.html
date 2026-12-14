@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acompanhe seu projeto · Modular Móveis</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f3f4f7;color:#1d2230;min-height:100vh;display:flex;justify-content:center;padding:28px 14px 40px}
+.wrap{width:100%;max-width:460px}
+.brand{text-align:center;margin-bottom:18px}
+.brand small{font-size:10.5px;letter-spacing:.3em;color:#8a90a2;font-weight:600}
+.brand h1{font-size:22px;font-weight:700;margin-top:6px}
+.brand p{font-size:13px;color:#6b7183;margin-top:4px}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 24px rgba(20,25,40,.06)}
+label{font-size:11px;color:#6b7183;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+input{width:100%;margin-top:6px;padding:13px 14px;font-size:18px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid #dfe2e9;border-radius:12px;outline:none}
+input:focus{border-color:#22a55a}
+.btn{width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:#1d2230;color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+.btn:disabled{opacity:.6}
+.msg{font-size:13px;margin-top:10px;color:#c0392b;min-height:18px}
+.hello{font-size:15px;margin-bottom:12px}
+.ct{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e8ee;border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font-family:inherit}
+.ct:hover{border-color:#22a55a}
+.ct-t{font-weight:700;font-size:15px}
+.ct-s{font-size:12.5px;color:#6b7183;margin-top:3px}
+.ct-tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;margin-top:8px}
+.back{background:none;border:none;color:#4f5668;font-family:inherit;font-size:13px;cursor:pointer;margin-bottom:10px;padding:4px 0}
+.head{border-bottom:1px solid #eceef3;padding-bottom:12px;margin-bottom:4px}
+.head .t{font-size:19px;font-weight:700}.head .s{font-size:12.5px;color:#6b7183;margin-top:3px}
+.amb{padding:14px 0 6px;border-bottom:1px dashed #e6e8ee}.amb:last-of-type{border-bottom:none}
+.amb-t{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4f5668;margin-bottom:8px}
+.step{display:grid;grid-template-columns:22px 1fr auto;gap:8px;min-height:36px}
+.rail{position:relative;display:flex;justify-content:center}
+.dot{width:14px;height:14px;border-radius:50%;margin-top:2px;position:relative;z-index:1}
+.line{position:absolute;top:16px;bottom:-2px;width:2px;left:50%;transform:translateX(-50%)}
+.st{font-size:13.5px;line-height:1.35}.st.ok{font-weight:500}.st.atual{font-weight:700}.st.prox{color:#a3a8b6}
+.sub{font-size:10.5px;color:#22a55a}
+.sd{font-size:12px;font-family:'DM Mono',monospace;color:#4f5668;white-space:nowrap;padding-top:1px}.sd.atual{color:#c98a00;font-family:'DM Sans';font-weight:600}
+.prazo{background:#f6f7fa;border-radius:12px;padding:11px 13px;margin:8px 0 6px;font-size:13px}
+.pr{display:flex;justify-content:space-between;padding:2px 0;color:#5b6274}.pr b{color:#1d2230}.pr b.g{color:#1a7f45}
+.bar{height:7px;background:#e3e6ec;border-radius:9px;margin-top:8px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#22a55a,#46c37b)}
+.bl{font-size:11px;color:#8a90a2;margin-top:4px;text-align:right}
+.legend{display:flex;gap:14px;justify-content:center;font-size:11px;color:#6b7183;margin-top:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.foot{text-align:center;font-size:11.5px;color:#8a90a2;margin-top:18px;line-height:1.6}
+.foot a{color:#1a7f45;text-decoration:none;font-weight:600}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><small>MODULAR MÓVEIS</small><h1>Acompanhe seu projeto</h1><p>Digite seu código de cliente para ver o andamento</p></div>
+
+  <div id="telaCodigo" class="card">
+    <label for="cod">Código de cliente</label>
+    <input id="cod" placeholder="Seu código" maxlength="20" autocomplete="off">
+    <button class="btn" id="btn" onclick="consultar()">Consultar</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div id="telaContratos" class="hidden"></div>
+  <div id="telaStatus" class="hidden"></div>
+
+  <div class="foot">Dúvidas? Fale com a nossa equipe pelo WhatsApp.<br>Dias úteis: segunda a sexta-feira</div>
+</div>
+
+<script>
+// Cole aqui a URL /exec do Apps Script "Portal Cliente" (arquivo portal-cliente.gs)
+const PORTAL_API='';
+
+let DADOS=null;
+const $=id=>document.getElementById(id);
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cap(t){return String(t||'').toLowerCase().replace(/(^|\s)\S/g,s=>s.toUpperCase());}
+function fmt(i){if(!i)return'';const[y,m,d]=i.split('-');return`${d}/${m}/${y}`;}
+function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function addDU(iso,n){let d=new Date(iso+'T12:00:00'),a=0;while(a<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w!==6)a++;}return d.toISOString().slice(0,10);}
+function du(a,b){let d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00'),c=0;while(d<e){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w!==6)c++;}return c;}
+
+function etapas(a){
+  const et=[
+    {t:'Contrato fechado',d:a.fechamento},
+    {t:'Conferência de medidas realizada',d:a.conferencia,sub:'início da contagem do prazo',and:'aguardando a visita'},
+    {t:'Projeto executivo',d:a.executivo,and:'em elaboração'},
+    {t:'Produção na fábrica',d:a.fab_fim,emAnd:!!(a.fab_inicio&&!a.fab_fim),and:a.fab_inicio?'iniciada em '+fmt(a.fab_inicio):'em andamento'},
+    {t:'Montagem concluída',d:a.montado}
+  ];
+  let u=-1;et.forEach((e,i)=>{if(e.d)u=i;else if(e.emAnd)u=Math.max(u,i-1);});
+  et.forEach((e,i)=>{e.s=i<=u?'ok':(i===u+1?'atual':'prox');});
+  return et;
+}
+const cor=s=>s==='ok'?'#22a55a':s==='atual'?'#f2b01e':'#cfd3dc';
+function resumo(c){
+  const total=c.ambientes.length,ok=c.ambientes.filter(a=>a.montado).length;
+  if(ok===total)return{t:'Concluído',bg:'#e7f6ed',fg:'#1a7f45'};
+  return{t:'Em andamento',bg:'#fff5dc',fg:'#a06d00'};
+}
+function nomeContrato(c){return`Contrato de ${fmt(c.fechamento)}`;}
+
+async function consultar(){
+  const cod=$('cod').value.trim().toUpperCase().replace(/\s+/g,'');
+  $('msg').textContent='';
+  if(!cod){$('msg').textContent='Digite seu código de cliente.';return;}
+  if(!PORTAL_API){$('msg').textContent='Portal em configuração. Fale com a nossa equipe.';return;}
+  $('btn').disabled=true;$('btn').textContent='Consultando…';
+  try{
+    const r=await fetch(PORTAL_API+'?codigo='+encodeURIComponent(cod));
+    const j=await r.json();
+    if(j.error){$('msg').textContent=j.error;return;}
+    DADOS=j;try{localStorage.setItem('mm_cod',cod);}catch(e){}
+    if(j.contratos.length===1)mostrarStatus(0);else mostrarContratos();
+  }catch(e){$('msg').textContent='Falha na conexão. Tente novamente.';}
+  finally{$('btn').disabled=false;$('btn').textContent='Consultar';}
+}
+function mostrarContratos(){
+  $('telaCodigo').classList.add('hidden');$('telaStatus').classList.add('hidden');
+  const el=$('telaContratos');el.classList.remove('hidden');
+  el.innerHTML=`<div class="card"><div class="hello">Olá, <b>${esc(cap(DADOS.cliente))}</b>!<br><span style="font-size:13px;color:#6b7183">Escolha o contrato que deseja acompanhar:</span></div>`+
+    DADOS.contratos.map((c,i)=>{const r=resumo(c);return`<button class="ct" onclick="mostrarStatus(${i})">
+      <div class="ct-t">${esc(nomeContrato(c))}</div>
+      <div class="ct-s">${c.ambientes.map(a=>esc(cap(a.ambiente))).join(', ')}</div>
+      <span class="ct-tag" style="background:${r.bg};color:${r.fg}">${r.t}</span></button>`;}).join('')+
+    `<button class="back" onclick="sair()">↩ Usar outro código</button></div>`;
+}
+function mostrarStatus(i){
+  const c=DADOS.contratos[i];
+  $('telaCodigo').classList.add('hidden');$('telaContratos').classList.add('hidden');
+  const el=$('telaStatus');el.classList.remove('hidden');
+  const blocos=c.ambientes.map(a=>{
+    const et=etapas(a);
+    const linhas=et.map((e,k)=>`<div class="step"><div class="rail"><span class="dot" style="background:${cor(e.s)};${e.s==='atual'?'box-shadow:0 0 0 4px rgba(242,176,30,.22)':''}"></span>${k<et.length-1?`<span class="line" style="background:${e.s==='ok'?'#22a55a':'#e3e6ec'}"></span>`:''}</div>
+      <div><div class="st ${e.s}">${e.t}</div>${e.sub&&e.d?`<div class="sub">${e.sub}</div>`:''}</div>
+      <div class="sd ${e.s}">${e.d?fmt(e.d):e.s==='atual'?esc(e.and||'em andamento'):''}</div></div>`).join('');
+    let pz;
+    if(a.conferencia){
+      const prev=a.previsao||addDU(a.conferencia,a.prazo_dias),h=hoje();
+      const dec=Math.min(a.prazo_dias,h>a.conferencia?du(a.conferencia,h):0),pct=Math.round(dec/a.prazo_dias*100);
+      pz=`<div class="prazo"><div class="pr"><span>Conferência de medidas</span><b>${fmt(a.conferencia)}</b></div>
+        <div class="pr"><span>Prazo de produção</span><b>${a.prazo_dias} dias úteis</b></div>
+        <div class="pr"><span>${a.montado?'Montagem concluída em':'Previsão de entrega'}</span><b class="g">${fmt(a.montado||prev)}</b></div>
+        ${a.montado?'':`<div class="bar"><span style="width:${pct}%"></span></div><div class="bl">${dec} de ${a.prazo_dias} dias úteis percorridos</div>`}</div>`;
+    }else pz=`<div class="prazo" style="color:#5b6274;line-height:1.5">O prazo de <b>${a.prazo_dias} dias úteis</b> começa a contar a partir da conferência de medidas.</div>`;
+    return`<div class="amb"><div class="amb-t">${esc(cap(a.ambiente))}</div>${linhas}${pz}</div>`;
+  }).join('');
+  el.innerHTML=`<button class="back" onclick="${DADOS.contratos.length>1?'mostrarContratos()':'sair()'}">↩ ${DADOS.contratos.length>1?'Ver todos os contratos':'Usar outro código'}</button>
+    <div class="card"><div class="head"><div class="t">${esc(nomeContrato(c))}</div><div class="s">${esc(cap(DADOS.cliente))} · atualizado em ${fmt(hoje())}</div></div>
+    ${blocos}
+    <div class="legend"><span><i style="background:#22a55a"></i>Concluído</span><span><i style="background:#f2b01e"></i>Em andamento</span><span><i style="background:#cfd3dc"></i>Próxima etapa</span></div></div>`;
+  window.scrollTo(0,0);
+}
+function sair(){DADOS=null;try{localStorage.removeItem('mm_cod');}catch(e){}$('telaContratos').classList.add('hidden');$('telaStatus').classList.add('hidden');$('telaCodigo').classList.remove('hidden');$('cod').value='';}
+$('cod').addEventListener('keydown',e=>{if(e.key==='Enter')consultar();});
+(function(){const q=new URLSearchParams(location.search).get('c');let s=null;try{s=localStorage.getItem('mm_cod');}catch(e){}const c=q||s;if(c){$('cod').value=c;consultar();}})();
+</script>
+</body>
+</html>
