@@ -828,7 +828,7 @@ function getStatus(p){
   return{key:'prazo',label:'🟢 No prazo',cls:'badge-green'};
 }
 function isEntregue(p){return!!(p.montagem_entregue);}
-function isAgAprovacao(p){return!!(p.aprovacao_enviou&&!p.aprovacao_cliente);}
+function isAgAprovacao(p){if(p.aprovacao_enviou&&!p.aprovacao_cliente)return true;const e=execObj(p);return!!(e.aguardando&&!execEnvioData(p));}
 function progresso(p){const pc=pcpDoProjeto(p)||{};const steps=[p.medicao_real,execEnvioData(p),pc.fim_fab,p.montado_em||p.montagem_entregue];return Math.round((steps.filter(Boolean).length/steps.length)*100);}
 
 // ══ MODAL LISTA ═══════════════════════════════════════════
@@ -1556,7 +1556,27 @@ async function execReenviar(id){
 async function execLimpar(id){
   if(usuarioLogado!=='Admin')return;
   if(!confirm('Limpar todos os registros do executivo deste projeto?'))return;
-  await execSalvar(id,e=>{delete e.enviado;delete e.recebido;delete e.retornos;},{enviado_ajustado:null});
+  await execSalvar(id,e=>{delete e.enviado;delete e.recebido;delete e.retornos;delete e.inicio;delete e.fim;delete e.aguardando;},{enviado_ajustado:null,exec_pegou:null,ag_aprov_cliente:null});
+}
+// Início, fim e aguardando aprovação do executivo: um clique grava data, hora e quem marcou
+const EXEC_ETAPAS={inicio:{rot:'Início do executivo',col:'exec_pegou'},fim:{rot:'Fim do executivo',col:null},aguardando:{rot:'Aguardando aprovação do cliente',col:'ag_aprov_cliente'}};
+async function execMarcar(id,k){
+  if(!podeExec()){showToast('Somente o executivo ou o Admin marcam esta etapa.');return;}
+  const p=DB.find(x=>x.id==id);if(!p)return;const et=EXEC_ETAPAS[k];
+  if(!confirm(`Marcar "${et.rot}" hoje, ${fmt(hojeLocal())} às ${nowTime()}?`))return;
+  await execSalvar(id,e=>{e[k]=execCarimbo('executivo');},et.col?{[et.col]:hojeLocal()}:{});
+  showToast('✅ '+et.rot+' registrado.');
+}
+async function execDesmarcar(id,k){
+  if(!podeExec())return;const et=EXEC_ETAPAS[k];
+  if(!confirm(`Desmarcar "${et.rot}"?`))return;
+  await execSalvar(id,e=>{delete e[k];},et.col?{[et.col]:null}:{});
+}
+function execEtapaLinha(id,e,k){
+  const c=e[k];
+  if(c)return`<span ${podeExec()?`style="cursor:pointer" title="Clique para desmarcar" onclick="execDesmarcar(${id},'${k}')"`:''}><span style="color:var(--green);font-weight:600;font-size:12px">✅ ${execCarimboTxt(c)}</span></span>`;
+  if(podeExec())return`<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" onclick="this.checked=false;execMarcar(${id},'${k}')" style="width:16px;height:16px;cursor:pointer"><span style="font-size:11px;color:var(--text3)">marcar agora</span></label>`;
+  return`<span style="font-size:12px;color:var(--text3)">○ pendente <span style="opacity:.6">(${EXECUTIVOS.join(' / ')})</span></span>`;
 }
 function execCarimboTxt(c){return c?`${fmt(c.data)} às ${c.hora||''} <span style="opacity:.6">(${scEsc(c.por||'')})</span>`:'';}
 function executivoHTML(id,p){
@@ -1572,6 +1592,10 @@ function executivoHTML(id,p){
     const extra=i.env?`${i.du} du utilizados`:i.rest<0?`${Math.abs(i.rest)} du em atraso`:`faltam ${i.rest} du`;
     h+=linha('Prazo executivo',`<span style="font-family:var(--mono);font-size:12px;font-weight:600;color:${cor}">${fmt(i.prazo)}</span> <span style="font-size:11px;color:${cor}">· ${extra}</span>`);
   }
+  // Início, fim e aguardando aprovação (Daniel)
+  h+=linha('Início do executivo',execEtapaLinha(id,e,'inicio'));
+  h+=linha('Fim do executivo',execEtapaLinha(id,e,'fim'));
+  h+=linha('Aguardando aprovação do cliente',execEtapaLinha(id,e,'aguardando'));
   // Envio
   let env;
   if(e.enviado||i.env){
@@ -1599,7 +1623,7 @@ function executivoHTML(id,p){
   const btns=[];
   if(e.recebido&&podeFabrica()&&!(rs.length&&!rs[rs.length-1].reenviado))btns.push(`<button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="execRetorno(${id})">🔁 Voltou para ajuste</button>`);
   if(rs.length&&!rs[rs.length-1].reenviado&&podeExec())btns.push(`<button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="execReenviar(${id})">📤 Reenviar ajustado</button>`);
-  if(usuarioLogado==='Admin'&&(e.enviado||e.recebido||rs.length))btns.push(`<button class="btn btn-danger" style="font-size:11px;padding:4px 10px" onclick="execLimpar(${id})">Limpar registros</button>`);
+  if(usuarioLogado==='Admin'&&(e.enviado||e.recebido||rs.length||e.inicio||e.fim||e.aguardando))btns.push(`<button class="btn btn-danger" style="font-size:11px;padding:4px 10px" onclick="execLimpar(${id})">Limpar registros</button>`);
   h+=linha('Retornos para ajuste',ret+(btns.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${btns.join('')}</div>`:''));
   return h;
 }
