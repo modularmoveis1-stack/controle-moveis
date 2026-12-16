@@ -1233,7 +1233,7 @@ function pendAbrirForm(id){
     <div class="modal-body" style="display:flex;flex-direction:column;gap:12px">
       <div style="font-size:12px;color:var(--text2)">${p.cliente} · ${p.ambiente}</div>
       <div class="form-group"><label>Motivo</label><select id="pend_motivo">${PEND_MOTIVOS.map(m=>`<option ${m===pd.motivo?'selected':''}>${m}</option>`).join('')}</select></div>
-      <div class="form-group"><label>Detalhe (opcional)</label><input type="text" id="pend_detalhe" value="${(pd.detalhe||'').replace(/"/g,'&quot;')}" placeholder="Ex: puxador da cozinha chega dia 20"></div>
+      <div class="form-group"><label>Mensagem para o cliente (aparece no portal)</label><input type="text" id="pend_detalhe" value="${(pd.detalhe||'').replace(/"/g,'&quot;')}" placeholder="Ex: puxador da cozinha chega dia 20"></div>
       <div class="form-group"><label>Previsão para resolver (opcional)</label><input type="date" id="pend_prev" value="${pd.previsao||''}"></div>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('pendModal').remove()">Cancelar</button><button class="btn btn-primary" onclick="pendSalvar(${id})">Salvar</button></div></div>`;
