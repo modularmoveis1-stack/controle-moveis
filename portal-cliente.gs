@@ -83,8 +83,8 @@ function buscarCliente(cod) {
       fab_inicio: iso(fab.ini_fab),
       fab_fim: iso(fab.fim_fab),
       montado: montado,
-      // Montado, aguardando finalização: envia só o motivo e a previsão (o detalhe interno fica com a equipe)
-      aguardando: (montado && pend.ativa) ? { motivo: String(pend.motivo || ''), previsao: iso(pend.previsao), desde: iso(pend.desde) } : null
+      // Montado, aguardando finalização: envia o motivo, a mensagem escrita pela equipe (detalhe) e a previsão
+      aguardando: (montado && pend.ativa) ? { motivo: String(pend.motivo || ''), detalhe: String(pend.detalhe || '').trim(), previsao: iso(pend.previsao), desde: iso(pend.desde) } : null
     });
   });
 
