@@ -818,6 +818,8 @@ function getStatus(p){
   if(p.fechamento&&!p.medicao_real){
     return{key:'ag_medicao',label:'📐 Ag. Medição',cls:'badge-teal'};
   }
+  // Já montado, aguardando finalização (peça, checklist...): sai de atrasados/atenção
+  if(p.montado_em)return{key:'montado',label:'⏳ Montado, aguardando finalização',cls:'badge-yellow'};
   if(!p.prazo)return{key:'sem',label:'Sem prazo',cls:'badge-gray'};
   const diff=diffDays(p.prazo);
   if(diff===null)return{key:'sem',label:'Sem prazo',cls:'badge-gray'};
