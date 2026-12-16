@@ -1526,6 +1526,7 @@ async function execEnviar(id){
   const p=DB.find(x=>x.id==id);if(!p)return;
   if(!p.medicao_real){showToast('Registre a conferência de medidas antes do envio.');return;}
   if(execEnvioData(p)){showToast('Envio já registrado.');return;}
+  if(execFaltasPend(execObj(p)).length){showToast('Marque as informações que faltavam como recebidas antes do envio.');return;}
   if(!confirm(`Confirmar envio de "${p.cliente} / ${p.ambiente}" para a fábrica hoje, ${fmt(hojeLocal())} às ${nowTime()}?`))return;
   await execSalvar(id,e=>{e.enviado=execCarimbo('executivo');},{enviado_ajustado:hojeLocal()});
   showToast('📤 Envio para a fábrica registrado!');
@@ -1556,7 +1557,7 @@ async function execReenviar(id){
 async function execLimpar(id){
   if(usuarioLogado!=='Admin')return;
   if(!confirm('Limpar todos os registros do executivo deste projeto?'))return;
-  await execSalvar(id,e=>{delete e.enviado;delete e.recebido;delete e.retornos;delete e.inicio;delete e.fim;delete e.aguardando;},{enviado_ajustado:null,exec_pegou:null,ag_aprov_cliente:null});
+  await execSalvar(id,e=>{delete e.enviado;delete e.recebido;delete e.retornos;delete e.inicio;delete e.fim;delete e.aguardando;delete e.faltas;},{enviado_ajustado:null,exec_pegou:null,ag_aprov_cliente:null});
 }
 // Início, fim e aguardando aprovação do executivo: um clique grava data, hora e quem marcou
 const EXEC_ETAPAS={inicio:{rot:'Início do executivo',col:'exec_pegou'},fim:{rot:'Fim do executivo',col:null},aguardando:{rot:'Aguardando aprovação do cliente',col:'ag_aprov_cliente'}};
@@ -1567,6 +1568,46 @@ async function execDataEtapa(id,k,val){
   if(val&&val>hojeLocal()){showToast('A data está no futuro.');openDetail(id);return;}
   await execSalvar(id,e=>{if(val)e[k]={data:val,lancado:hojeLocal(),hora:nowTime(),por:usuarioLogado};else delete e[k];},et.col?{[et.col]:val||null}:{});
   showToast(val?'✅ '+et.rot+': '+fmt(val):et.rot+' apagado.');
+}
+// Falta informação: Daniel lista o que falta e vai marcando conforme recebe
+function execFaltasPend(e){return(e.faltas||[]).filter(f=>!f.recebida);}
+function execFaltaAdd(id){
+  if(!podeExec())return;
+  const old=document.getElementById('faltaModal');if(old)old.remove();
+  const div=document.createElement('div');div.id='faltaModal';div.className='modal-overlay open';
+  div.innerHTML=`<div class="modal" style="width:440px"><div class="modal-header"><h2>❓ Falta informação</h2><button class="modal-close" onclick="document.getElementById('faltaModal').remove()">×</button></div>
+    <div class="modal-body"><div class="form-group"><label>Qual informação falta?</label><input type="text" id="falta_txt" placeholder="Ex: modelo do puxador da cozinha" onkeydown="if(event.key==='Enter')execFaltaSalvar(${id})"></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('faltaModal').remove()">Cancelar</button><button class="btn btn-primary" onclick="execFaltaSalvar(${id})">Adicionar</button></div></div>`;
+  document.body.appendChild(div);setTimeout(()=>{const i=document.getElementById('falta_txt');if(i)i.focus();},50);
+}
+async function execFaltaSalvar(id){
+  const t=(document.getElementById('falta_txt').value||'').trim();
+  if(!t){showToast('Escreva qual informação falta.');return;}
+  document.getElementById('faltaModal').remove();
+  await execSalvar(id,e=>{e.faltas=e.faltas||[];e.faltas.push({txt:t,em:hojeLocal(),por:usuarioLogado});});
+  showToast('❓ Informação pendente adicionada.');
+}
+async function execFaltaRecebida(id,k){
+  if(!podeExec())return;
+  await execSalvar(id,e=>{const f=(e.faltas||[])[k];if(f)f.recebida={data:hojeLocal(),hora:nowTime(),por:usuarioLogado};});
+  showToast('✅ Informação recebida.');
+}
+async function execFaltaReabrir(id,k){
+  if(!podeExec())return;
+  await execSalvar(id,e=>{const f=(e.faltas||[])[k];if(f)delete f.recebida;});
+}
+async function execFaltaApagar(id,k){
+  if(!podeExec()||!confirm('Apagar este item?'))return;
+  await execSalvar(id,e=>{(e.faltas||[]).splice(k,1);});
+}
+function execFaltasHTML(id,e){
+  const fs=e.faltas||[],pode=podeExec();
+  let h=fs.length?fs.map((f,k)=>f.recebida
+    ?`<div style="font-size:12px;margin-bottom:5px;display:flex;gap:6px;align-items:flex-start"><span style="color:var(--green)">✅</span><span style="flex:1"><span style="text-decoration:line-through;color:var(--text3)">${scEsc(f.txt)}</span><br><span style="font-size:10.5px;color:var(--text3)">recebida em ${fmt(f.recebida.data)}</span></span>${pode?`<button class="btn btn-ghost" style="font-size:10px;padding:2px 6px" title="Reabrir" onclick="execFaltaReabrir(${id},${k})">↺</button>`:''}</div>`
+    :`<div style="font-size:12px;margin-bottom:5px;display:flex;gap:6px;align-items:flex-start">${pode?`<input type="checkbox" title="Marcar como recebida" onclick="this.checked=false;execFaltaRecebida(${id},${k})" style="width:15px;height:15px;cursor:pointer;margin-top:1px">`:'<span style="color:var(--yellow)">○</span>'}<span style="flex:1"><b style="color:var(--yellow)">${scEsc(f.txt)}</b><br><span style="font-size:10.5px;color:var(--text3)">desde ${fmt(f.em)}${f.em&&f.em<hojeLocal()?` (${diasEntre(f.em,hojeLocal())} dia${diasEntre(f.em,hojeLocal())===1?'':'s'})`:''}</span></span>${pode?`<button class="btn btn-ghost" style="font-size:10px;padding:2px 6px" title="Apagar" onclick="execFaltaApagar(${id},${k})">✕</button>`:''}</div>`).join('')
+    :'<span style="font-size:12px;color:var(--text3)">nada pendente</span>';
+  if(pode)h+=`<div style="margin-top:6px"><button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="execFaltaAdd(${id})">＋ Adicionar informação que falta</button></div>`;
+  return h;
 }
 function execEtapaLinha(id,e,k){
   const c=e[k],v=c&&c.data?c.data:'';
@@ -1593,6 +1634,7 @@ function executivoHTML(id,p){
   h+=linha('Início do executivo',execEtapaLinha(id,e,'inicio'));
   h+=linha('Fim do executivo',execEtapaLinha(id,e,'fim'));
   h+=linha('Aguardando aprovação do cliente',execEtapaLinha(id,e,'aguardando'));
+  h+=linha('❓ Falta informação',execFaltasHTML(id,e));
   // Envio
   let env;
   if(e.enviado||i.env){
@@ -1601,6 +1643,9 @@ function executivoHTML(id,p){
       (c&&c.origem==='fabrica'?'<div style="font-size:10.5px;color:var(--yellow);margin-top:2px">registrado pela fábrica no recebimento</div>':'');
   }else if(i.st==='legado'){
     env=`<span style="color:var(--green);font-weight:600;font-size:12px">✅ já na fábrica</span><div style="font-size:10.5px;color:var(--text3);margin-top:2px">enviado antes do registro no controle</div>`;
+  }else if(podeExec()&&p.medicao_real&&execFaltasPend(e).length){
+    const n=execFaltasPend(e).length;
+    env=`<span style="font-size:12px;color:var(--yellow)">⏳ libera quando chegar${n>1?'em':''} ${n} informaç${n>1?'ões':'ão'} pendente${n>1?'s':''}</span>`;
   }else if(podeExec()&&p.medicao_real){
     env=`<button class="btn btn-primary" style="font-size:11px;padding:5px 12px" onclick="execEnviar(${id})">📤 Enviado para fábrica</button>`;
   }else{
@@ -1620,7 +1665,7 @@ function executivoHTML(id,p){
   const btns=[];
   if(e.recebido&&podeFabrica()&&!(rs.length&&!rs[rs.length-1].reenviado))btns.push(`<button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="execRetorno(${id})">🔁 Voltou para ajuste</button>`);
   if(rs.length&&!rs[rs.length-1].reenviado&&podeExec())btns.push(`<button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="execReenviar(${id})">📤 Reenviar ajustado</button>`);
-  if(usuarioLogado==='Admin'&&(e.enviado||e.recebido||rs.length||e.inicio||e.fim||e.aguardando))btns.push(`<button class="btn btn-danger" style="font-size:11px;padding:4px 10px" onclick="execLimpar(${id})">Limpar registros</button>`);
+  if(usuarioLogado==='Admin'&&(e.enviado||e.recebido||rs.length||e.inicio||e.fim||e.aguardando||(e.faltas&&e.faltas.length)))btns.push(`<button class="btn btn-danger" style="font-size:11px;padding:4px 10px" onclick="execLimpar(${id})">Limpar registros</button>`);
   h+=linha('Retornos para ajuste',ret+(btns.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${btns.join('')}</div>`:''));
   return h;
 }
