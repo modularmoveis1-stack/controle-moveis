@@ -95,7 +95,8 @@ const MOTIVO_CLIENTE={
   'Ajuste ou assistência a fazer':'Nossa equipe vai realizar um pequeno ajuste para deixar tudo perfeito.',
   'Cliente indisponível para vistoria':'Aguardando um horário para a vistoria final com você.'
 };
-function textoAguardando(g){return MOTIVO_CLIENTE[g.motivo]||('Finalizando: '+g.motivo+'.');}
+// Mostra a mensagem escrita pela equipe; o texto padrão do motivo entra só quando o campo ficou vazio
+function textoAguardando(g){const d=String(g.detalhe||'').trim();if(d)return/[.!?]$/.test(d)?d:d+'.';return MOTIVO_CLIENTE[g.motivo]||('Finalizando: '+g.motivo+'.');}
 function etapas(a){
   const et=[
     {t:'Contrato fechado',d:a.fechamento},
