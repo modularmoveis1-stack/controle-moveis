@@ -1560,22 +1560,19 @@ async function execLimpar(id){
 }
 // Início, fim e aguardando aprovação do executivo: um clique grava data, hora e quem marcou
 const EXEC_ETAPAS={inicio:{rot:'Início do executivo',col:'exec_pegou'},fim:{rot:'Fim do executivo',col:null},aguardando:{rot:'Aguardando aprovação do cliente',col:'ag_aprov_cliente'}};
-async function execMarcar(id,k){
-  if(!podeExec()){showToast('Somente o executivo ou o Admin marcam esta etapa.');return;}
+// Daniel digita a data; o sistema guarda também quando e por quem foi lançada
+async function execDataEtapa(id,k,val){
+  if(!podeExec()){showToast('Somente o executivo ou o Admin lançam esta etapa.');return;}
   const p=DB.find(x=>x.id==id);if(!p)return;const et=EXEC_ETAPAS[k];
-  if(!confirm(`Marcar "${et.rot}" hoje, ${fmt(hojeLocal())} às ${nowTime()}?`))return;
-  await execSalvar(id,e=>{e[k]=execCarimbo('executivo');},et.col?{[et.col]:hojeLocal()}:{});
-  showToast('✅ '+et.rot+' registrado.');
-}
-async function execDesmarcar(id,k){
-  if(!podeExec())return;const et=EXEC_ETAPAS[k];
-  if(!confirm(`Desmarcar "${et.rot}"?`))return;
-  await execSalvar(id,e=>{delete e[k];},et.col?{[et.col]:null}:{});
+  if(val&&val>hojeLocal()){showToast('A data está no futuro.');openDetail(id);return;}
+  await execSalvar(id,e=>{if(val)e[k]={data:val,lancado:hojeLocal(),hora:nowTime(),por:usuarioLogado};else delete e[k];},et.col?{[et.col]:val||null}:{});
+  showToast(val?'✅ '+et.rot+': '+fmt(val):et.rot+' apagado.');
 }
 function execEtapaLinha(id,e,k){
-  const c=e[k];
-  if(c)return`<span ${podeExec()?`style="cursor:pointer" title="Clique para desmarcar" onclick="execDesmarcar(${id},'${k}')"`:''}><span style="color:var(--green);font-weight:600;font-size:12px">✅ ${execCarimboTxt(c)}</span></span>`;
-  if(podeExec())return`<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" onclick="this.checked=false;execMarcar(${id},'${k}')" style="width:16px;height:16px;cursor:pointer"><span style="font-size:11px;color:var(--text3)">marcar agora</span></label>`;
+  const c=e[k],v=c&&c.data?c.data:'';
+  const info=c&&c.por?`<div style="font-size:10.5px;color:var(--text3);margin-top:2px">lançado ${c.lancado&&c.lancado!==c.data?'em '+fmt(c.lancado)+' ':''}por ${scEsc(c.por)}</div>`:'';
+  if(podeExec())return`<input type="date" value="${v}" max="${hojeLocal()}" onchange="execDataEtapa(${id},'${k}',this.value)" style="width:140px;font-size:12px;padding:4px 8px">${info}`;
+  if(v)return`<span style="color:var(--green);font-weight:600;font-size:12px">✅ ${fmt(v)}</span>${info}`;
   return`<span style="font-size:12px;color:var(--text3)">○ pendente <span style="opacity:.6">(${EXECUTIVOS.join(' / ')})</span></span>`;
 }
 function execCarimboTxt(c){return c?`${fmt(c.data)} às ${c.hora||''} <span style="opacity:.6">(${scEsc(c.por||'')})</span>`:'';}
