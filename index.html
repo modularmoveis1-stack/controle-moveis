@@ -866,6 +866,7 @@ function renderDashboard(){
   const eok=entregues.filter(p=>getStatus(p).key==='entregue_ok').length;
   const eatr=entregues.filter(p=>getStatus(p).key==='entregue_atr').length;
   const pcpPend=PCP_DB.filter(r=>pcpStatus(r)==='pendente').length;
+  const pendFin=pendentesFinal().length;
   const confMes=conferenciasDoMes(mesDe(hojeLocal())).length;
   const execPend=execPendentes(),execAtr=execPend.filter(p=>execInfo(p).st==='atrasado').length,execAtt=execPend.filter(p=>execInfo(p).st==='atencao').length;
 
@@ -887,7 +888,9 @@ function renderDashboard(){
     <div class="stat-card" style="cursor:pointer" onclick="abrirModal('ag_aprovacao')">
       <div class="stat-label">🤝 Ag. Aprovação Cliente</div><div class="stat-value" style="color:var(--purple)">${agAp}</div></div>
     <div class="stat-card" style="cursor:pointer${pcpPend>0?';border-color:rgba(249,115,22,.4)':''}" onclick="abrirModal('pcp_pendente')">
-      <div class="stat-label">🏭 Fábrica sem lançamento</div><div class="stat-value" style="color:${pcpPend>0?'#f97316':'var(--text2)'}">${pcpPend}</div></div>`;
+      <div class="stat-label">🏭 Fábrica sem lançamento</div><div class="stat-value" style="color:${pcpPend>0?'#f97316':'var(--text2)'}">${pcpPend}</div></div>
+    <div class="stat-card" style="cursor:pointer${pendFin>0?';border-color:rgba(245,158,11,.5)':''}" onclick="abrirModalPendencias()">
+      <div class="stat-label">⏳ Montados aguardando</div><div class="stat-value" style="color:${pendFin>0?'var(--yellow)':'var(--text2)'}">${pendFin}</div></div>`;
 
   const bn=document.getElementById('dash-banner');
   if(late>0){bn.className='mp-banner atrasado';bn.style.display='block';bn.innerHTML=`⚠ <b>${late} projeto${late>1?'s':''} atrasado${late>1?'s':''}</b> — clique para ver`;bn.onclick=()=>abrirModal('atrasado');}
@@ -925,7 +928,7 @@ function renderDashboard(){
           <td class="td-name">${p.cliente}</td><td class="td-muted">${p.ambiente}</td><td class="td-muted">${p.consultor}</td>
           <td class="td-date">${p.prazo?fmt(p.prazo):'—'}</td>
           <td class="td-date ok">${fmt(p.montagem_entregue)}</td>
-          <td><span class="badge ${st.cls}">${st.label}</span></td>
+          <td><span class="badge ${st.cls}">${st.label}</span>${pendBadge(p)}</td>
         </tr>`;}).join('')
     : '<tr><td colspan="6"><div class="empty-state" style="padding:24px"><p>Nenhum projeto entregue ainda. Quando um projeto for concluído ele aparece aqui.</p></div></td></tr>';
 }
@@ -963,7 +966,7 @@ function renderProjetos(){
     const entregue=isEntregue(p);
     const rowCls=entregue?'row-entregue':st.key==='atrasado'?'row-atrasado':st.key==='atencao'?'row-atencao':(st.key==='ag_medicao'&&st.cls==='badge-red')?'row-atrasado':(st.key==='ag_medicao'&&st.cls==='badge-yellow')?'row-atencao':'';
     return`<tr class="${rowCls}" style="cursor:pointer" onclick="openDetail(${p.id})">
-      <td class="td-name">${p.cliente||''}${entregue?'<span style="color:var(--green);margin-left:4px;font-size:10px">✓</span>':''}</td>
+      <td class="td-name">${p.cliente||''}${entregue?(temPendencia(p)?'':'<span style="color:var(--green);margin-left:4px;font-size:10px">✓</span>'):''}${pendBadge(p)}</td>
       <td class="td-muted">${p.ambiente||''}</td><td class="td-muted">${p.consultor||''}</td>
       <td class="td-date">${fmt(p.fechamento)}</td>
       <td class="td-date" style="font-weight:600">${p.prazo_dias?p.prazo_dias+' du':'—'}</td>
@@ -1192,6 +1195,76 @@ function abrirModalConferencias(){
     :'<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--text2)">Nenhuma conferência neste mês ainda.</td></tr>';
   document.getElementById('mp-overlay').classList.add('aberto');
 }
+// ══ MONTADO · AGUARDANDO FINALIZAÇÃO ═══════════════════════
+// Projeto montado que ainda espera algo para fechar (peça, checagem da arquiteta, assinatura do checklist...).
+// Fica guardado em conf_checklist (coluna que já existe na planilha), na chave "pendencia_final".
+const PEND_MOTIVOS=['Aguardando peça / reposição','Checagem da arquiteta','Assinatura do checklist pelo cliente','Ajuste ou assistência a fazer','Cliente indisponível para vistoria','Outro'];
+const PEND_QUEM=['Helder','Adriana','Jean'];
+function pendObj(p){const o=confObj(p);return o.pendencia_final||null;}
+function temPendencia(p){const pd=pendObj(p);return!!(pd&&pd.ativa&&(p.montado_em||p.montagem_entregue));}
+function pendentesFinal(){return DB.filter(temPendencia).sort((a,b)=>(pendObj(a).desde||'').localeCompare(pendObj(b).desde||''));}
+function pendDias(pd){return pd&&pd.desde?diasEntre(pd.desde,hojeLocal()):0;}
+function pendBadge(p){if(!temPendencia(p))return'';const pd=pendObj(p);return` <span class="badge badge-yellow" title="${(pd.motivo||'').replace(/"/g,'&quot;')}${pd.detalhe?': '+pd.detalhe.replace(/"/g,'&quot;'):''}" style="font-size:10px;margin-left:4px;cursor:help">⏳ aguardando</span>`;}
+function pendenciaHTML(id,p){
+  if(!(p.montado_em||p.montagem_entregue))return'';
+  const can=podeEditar(PEND_QUEM),pd=pendObj(p);
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  if(pd&&pd.ativa){
+    const d=pendDias(pd),prevTxt=pd.previsao?` · previsão ${fmt(pd.previsao)}${pd.previsao<hojeLocal()?' <span style="color:var(--red)">(vencida)</span>':''}`:'';
+    return`<div style="margin:8px 12px 12px;padding:10px 12px;border-radius:8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35)">
+      <div style="font-size:12px;font-weight:700;color:var(--yellow);margin-bottom:4px">⏳ Montado · aguardando finalização</div>
+      <div style="font-size:12.5px;color:var(--text)"><b>${esc(pd.motivo)}</b>${pd.detalhe?`<div style="color:var(--text2);margin-top:2px">${esc(pd.detalhe)}</div>`:''}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">desde ${fmt(pd.desde)} (${d} dia${d===1?'':'s'})${prevTxt} · registrado por ${esc(pd.por||'—')}</div>
+      ${can?`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="pendResolver(${id})">✅ Resolvido / checklist assinado</button>
+        <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="pendAbrirForm(${id})">✏️ Editar</button>
+      </div>`:''}
+    </div>`;
+  }
+  const hist=pd&&pd.historico&&pd.historico.length?`<div style="font-size:10.5px;color:var(--text3);margin:0 12px 10px">Última pendência: ${esc(pd.historico[pd.historico.length-1].motivo)}, resolvida em ${fmt(pd.historico[pd.historico.length-1].resolvida)}</div>`:'';
+  return(can?`<div style="margin:6px 12px 10px"><button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="pendAbrirForm(${id})">⏳ Registrar pendência (montado, aguardando algo)</button></div>`:'')+hist;
+}
+function pendAbrirForm(id){
+  const p=DB.find(x=>x.id==id);if(!p||!podeEditar(PEND_QUEM))return;
+  const pd=(pendObj(p)&&pendObj(p).ativa)?pendObj(p):{};
+  const old=document.getElementById('pendModal');if(old)old.remove();
+  const div=document.createElement('div');div.id='pendModal';div.className='modal-overlay open';
+  div.innerHTML=`<div class="modal" style="width:440px"><div class="modal-header"><h2>⏳ Montado · aguardando</h2><button class="modal-close" onclick="document.getElementById('pendModal').remove()">×</button></div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:12px;color:var(--text2)">${p.cliente} · ${p.ambiente}</div>
+      <div class="form-group"><label>Motivo</label><select id="pend_motivo">${PEND_MOTIVOS.map(m=>`<option ${m===pd.motivo?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Detalhe (opcional)</label><input type="text" id="pend_detalhe" value="${(pd.detalhe||'').replace(/"/g,'&quot;')}" placeholder="Ex: puxador da cozinha chega dia 20"></div>
+      <div class="form-group"><label>Previsão para resolver (opcional)</label><input type="date" id="pend_prev" value="${pd.previsao||''}"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('pendModal').remove()">Cancelar</button><button class="btn btn-primary" onclick="pendSalvar(${id})">Salvar</button></div></div>`;
+  document.body.appendChild(div);
+}
+async function pendSalvar(id){
+  const p=DB.find(x=>x.id==id);if(!p)return;
+  const o=confObj(p),ant=o.pendencia_final||{};
+  o.pendencia_final={...ant,ativa:true,motivo:document.getElementById('pend_motivo').value,detalhe:document.getElementById('pend_detalhe').value.trim(),previsao:document.getElementById('pend_prev').value||null,desde:(ant.ativa&&ant.desde)?ant.desde:hojeLocal(),por:(ant.ativa&&ant.por)?ant.por:usuarioLogado,historico:ant.historico||[]};
+  document.getElementById('pendModal').remove();
+  await updateFields(id,{conf_checklist:JSON.stringify(o)});
+  showToast('⏳ Pendência registrada.');
+}
+async function pendResolver(id){
+  const p=DB.find(x=>x.id==id);if(!p||!podeEditar(PEND_QUEM))return;
+  if(!confirm('Marcar a pendência como resolvida?'))return;
+  const o=confObj(p),pd=o.pendencia_final||{};
+  const hist=(pd.historico||[]).concat([{motivo:pd.motivo,detalhe:pd.detalhe,desde:pd.desde,resolvida:hojeLocal(),por:usuarioLogado}]);
+  o.pendencia_final={ativa:false,historico:hist};
+  await updateFields(id,{conf_checklist:JSON.stringify(o)});
+  showToast('✅ Pendência resolvida. Projeto finalizado.');
+}
+function abrirModalPendencias(){
+  const lista=pendentesFinal();
+  document.getElementById('mp-titulo').textContent=`⏳ Montados aguardando finalização (${lista.length})`;
+  document.getElementById('mp-thead').innerHTML='<th>Cliente</th><th>Ambiente</th><th>Motivo</th><th>Desde</th><th>Dias</th>';
+  document.getElementById('mp-corpo').innerHTML=lista.length
+    ?lista.map(p=>{const pd=pendObj(p),d=pendDias(pd);return`<tr style="cursor:pointer" onclick="document.getElementById('mp-overlay').classList.remove('aberto');openDetail(${p.id})"><td><b>${p.cliente}</b></td><td>${p.ambiente}</td><td>${pd.motivo}${pd.detalhe?`<div style="font-size:11px;color:var(--text3)">${pd.detalhe.replace(/</g,'&lt;')}</div>`:''}</td><td style="font-family:monospace">${fmt(pd.desde)}</td><td style="font-family:monospace;font-weight:600;color:${d>15?'var(--red)':d>7?'var(--yellow)':'var(--text2)'}">${d}d</td></tr>`;}).join('')
+    :'<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--text2)">Nenhum projeto aguardando finalização 🎉</td></tr>';
+  document.getElementById('mp-overlay').classList.add('aberto');
+}
 async function updateFields(id,patch){
   const p=DB.find(x=>x.id==id);if(!p)return;
   aplicarLocal(id,patch);
@@ -1246,7 +1319,7 @@ function openDetail(id){
     `+dateRow(id,p,'fechamento','Fechado em','Jean')+`</div>`+
     stepGroup('📐 Conferência',CONFERENTES, conferenciaMateusHTML(id,p))+
     stepGroup('✏️ Executivo · edição para fábrica',EXECUTIVOS, executivoHTML(id,p))+
-    stepGroup('🔧 Montagem','Helder', stepRow(id,{...p,montado_em:p.montado_em||p.montagem_entregue},'montado_em','Montado em','Helder')+typedRow(id,p,'equipe','Equipe','Helder','text','Ex: Tadeu e Yure'))+
+    stepGroup('🔧 Montagem','Helder', stepRow(id,{...p,montado_em:p.montado_em||p.montagem_entregue},'montado_em','Montado em','Helder')+typedRow(id,p,'equipe','Equipe','Helder','text','Ex: Tadeu e Yure')+pendenciaHTML(id,p))+
     `<div style="padding:12px 0;display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-danger" onclick="deletarProjeto(${id})">🗑 Remover Projeto</button></div>`;
   document.getElementById('detailPanel').classList.add('open');
 }

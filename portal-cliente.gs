@@ -68,6 +68,8 @@ function buscarCliente(cod) {
       return (x.proj_id && String(x.proj_id) === String(p.id)) || (norm(x.cliente) === norm(p.cliente) && norm(x.ambiente) === norm(p.ambiente));
     })[0] || {};
     const exec = c.exec || {};
+    const montado = iso(p.montado_em) || iso(p.montagem_entregue);
+    const pend = c.pendencia_final || {};
     const fech = iso(p.fechamento);
     const chave = 'F' + (fech || '');
     if (!contratos[chave]) contratos[chave] = { fechamento: fech, ambientes: [] };
@@ -80,7 +82,9 @@ function buscarCliente(cod) {
       executivo: (exec.enviado && exec.enviado.data) || iso(p.enviado_ajustado),
       fab_inicio: iso(fab.ini_fab),
       fab_fim: iso(fab.fim_fab),
-      montado: iso(p.montado_em) || iso(p.montagem_entregue)
+      montado: montado,
+      // Montado, aguardando finalização: envia só o motivo e a previsão (o detalhe interno fica com a equipe)
+      aguardando: (montado && pend.ativa) ? { motivo: String(pend.motivo || ''), previsao: iso(pend.previsao), desde: iso(pend.desde) } : null
     });
   });
 

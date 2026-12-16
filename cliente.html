@@ -47,6 +47,10 @@ input:focus{border-color:#22a55a}
 .foot{text-align:center;font-size:11.5px;color:#8a90a2;margin-top:18px;line-height:1.6}
 .foot a{color:#1a7f45;text-decoration:none;font-weight:600}
 .hidden{display:none}
+.agd{font-size:12px;color:#8a6a10;margin-top:2px;line-height:1.4}
+.aviso{background:#fff8e6;border:1.5px solid #f2d48a;border-radius:14px;padding:14px 15px;margin:12px 0 4px;font-size:13.5px;line-height:1.5;color:#5b4a1e}
+.aviso b{display:block;font-size:14.5px;color:#3d3214;margin-bottom:4px}
+.aviso .wa{display:inline-flex;align-items:center;margin-top:10px;background:#25d366;color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;padding:9px 14px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -63,12 +67,16 @@ input:focus{border-color:#22a55a}
   <div id="telaContratos" class="hidden"></div>
   <div id="telaStatus" class="hidden"></div>
 
-  <div class="foot">Dúvidas? Fale com a nossa equipe pelo WhatsApp.<br>Dias úteis: segunda a sexta-feira</div>
+  <div class="foot">Dúvidas? Fale com a nossa equipe pelo <a href="https://wa.me/message/MFFWTORWDSQOJ1" target="_blank" rel="noopener">WhatsApp</a>.<br>Dias úteis: segunda a sexta-feira</div>
 </div>
 
 <script>
 // Cole aqui a URL /exec do Apps Script "Portal Cliente" (arquivo portal-cliente.gs)
 const PORTAL_API='https://script.google.com/macros/s/AKfycbyMaUXcB99szKxzjJsRU_KRH6dyRfKLGgnnOS0dV4Zctnv9NQ__koISdOKReBRU4QTGqg/exec';
+
+// Link do WhatsApp da equipe (botão do aviso de prazo e rodapé)
+const WHATSAPP_LINK='https://wa.me/message/MFFWTORWDSQOJ1';
+const WA_ICON='<svg viewBox="0 0 32 32" width="18" height="18" fill="currentColor" aria-hidden="true" style="vertical-align:-4px;margin-right:7px"><path d="M16.04 3C9.13 3 3.5 8.62 3.5 15.53c0 2.21.58 4.37 1.68 6.27L3.4 28.5l6.86-1.75a12.5 12.5 0 0 0 5.78 1.42h.01c6.91 0 12.54-5.62 12.54-12.53C28.58 8.62 22.95 3 16.04 3zm0 22.9h-.01a10.4 10.4 0 0 1-5.3-1.45l-.38-.23-4.07 1.04 1.09-3.96-.25-.41a10.36 10.36 0 0 1-1.6-5.36c0-5.74 4.67-10.4 10.42-10.4 2.78 0 5.4 1.08 7.36 3.05a10.33 10.33 0 0 1 3.05 7.36c0 5.74-4.67 10.36-10.31 10.36zm5.71-7.78c-.31-.16-1.85-.91-2.14-1.02-.29-.1-.5-.16-.71.16-.21.31-.81 1.02-1 1.23-.18.21-.37.23-.68.08-.31-.16-1.32-.49-2.52-1.56-.93-.83-1.56-1.86-1.74-2.17-.18-.31-.02-.48.14-.64.14-.14.31-.37.47-.55.16-.18.21-.31.31-.52.1-.21.05-.39-.03-.55-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54h-.6c-.21 0-.55.08-.84.39-.29.31-1.1 1.07-1.1 2.62s1.13 3.04 1.28 3.25c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.52 1.8.66.75.24 1.44.21 1.98.13.6-.09 1.85-.76 2.11-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37z"/></svg>';
 
 let DADOS=null;
 const $=id=>document.getElementById(id);
@@ -79,23 +87,40 @@ function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 function addDU(iso,n){let d=new Date(iso+'T12:00:00'),a=0;while(a<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w!==6)a++;}return d.toISOString().slice(0,10);}
 function du(a,b){let d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00'),c=0;while(d<e){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w!==6)c++;}return c;}
 
+// Texto para o cliente conforme o motivo registrado pela equipe
+const MOTIVO_CLIENTE={
+  'Aguardando peça / reposição':'Estamos aguardando a chegada de uma peça para finalizar com perfeição.',
+  'Checagem da arquiteta':'Aguardando a vistoria da arquiteta responsável.',
+  'Assinatura do checklist pelo cliente':'Falta apenas a assinatura do checklist de entrega.',
+  'Ajuste ou assistência a fazer':'Nossa equipe vai realizar um pequeno ajuste para deixar tudo perfeito.',
+  'Cliente indisponível para vistoria':'Aguardando um horário para a vistoria final com você.'
+};
+function textoAguardando(g){return MOTIVO_CLIENTE[g.motivo]||('Finalizando: '+g.motivo+'.');}
 function etapas(a){
   const et=[
     {t:'Contrato fechado',d:a.fechamento},
     {t:'Conferência de medidas realizada',d:a.conferencia,sub:'início da contagem do prazo',and:'aguardando a visita'},
     {t:'Projeto executivo',d:a.executivo,and:'em elaboração'},
     {t:'Produção na fábrica',d:a.fab_fim,emAnd:!!(a.fab_inicio&&!a.fab_fim),and:a.fab_inicio?'iniciada em '+fmt(a.fab_inicio):'em andamento'},
-    {t:'Montagem concluída',d:a.montado}
+    {t:a.aguardando?'Montagem realizada':'Montagem concluída',d:a.montado}
   ];
+  if(a.aguardando)et.push({t:'Finalização',d:null,emAnd:true,and:'em andamento',agd:textoAguardando(a.aguardando)+(a.aguardando.previsao?' Previsão: '+fmt(a.aguardando.previsao)+'.':'')});
   let u=-1;et.forEach((e,i)=>{if(e.d)u=i;else if(e.emAnd)u=Math.max(u,i-1);});
   et.forEach((e,i)=>{e.s=i<=u?'ok':(i===u+1?'atual':'prox');});
   return et;
 }
 const cor=s=>s==='ok'?'#22a55a':s==='atual'?'#f2b01e':'#cfd3dc';
 function resumo(c){
-  const total=c.ambientes.length,ok=c.ambientes.filter(a=>a.montado).length;
+  const total=c.ambientes.length,ok=c.ambientes.filter(a=>a.montado&&!a.aguardando).length;
   if(ok===total)return{t:'Concluído',bg:'#e7f6ed',fg:'#1a7f45'};
+  if(c.ambientes.every(a=>a.montado))return{t:'Finalizando detalhes',bg:'#fff5dc',fg:'#a06d00'};
   return{t:'Em andamento',bg:'#fff5dc',fg:'#a06d00'};
+}
+function previsaoDe(a){return a.conferencia?(a.previsao||addDU(a.conferencia,a.prazo_dias)):null;}
+function passouPrazo(a){const p=previsaoDe(a);return!!(p&&!a.montado&&hoje()>p);}
+function avisoPrazo(c){
+  const link=WHATSAPP_LINK;
+  return`<div class="aviso"><b>Vamos conversar sobre o seu projeto?</b>Trabalhamos sempre para que tudo corra bem. Pode ter havido algum imprevisto ou alguma atualização do sistema, por isso pedimos que entre em contato com a nossa equipe para receber as informações mais recentes do seu projeto.${link?`<br><a class="wa" href="${link}" target="_blank" rel="noopener">${WA_ICON}Falar com a equipe no WhatsApp</a>`:''}</div>`;
 }
 function nomeContrato(c){return`Contrato de ${fmt(c.fechamento)}`;}
 
@@ -131,21 +156,22 @@ function mostrarStatus(i){
   const blocos=c.ambientes.map(a=>{
     const et=etapas(a);
     const linhas=et.map((e,k)=>`<div class="step"><div class="rail"><span class="dot" style="background:${cor(e.s)};${e.s==='atual'?'box-shadow:0 0 0 4px rgba(242,176,30,.22)':''}"></span>${k<et.length-1?`<span class="line" style="background:${e.s==='ok'?'#22a55a':'#e3e6ec'}"></span>`:''}</div>
-      <div><div class="st ${e.s}">${e.t}</div>${e.sub&&e.d?`<div class="sub">${e.sub}</div>`:''}</div>
+      <div><div class="st ${e.s}">${e.t}</div>${e.sub&&e.d?`<div class="sub">${e.sub}</div>`:''}${e.agd?`<div class="agd">${esc(e.agd)}<br><a href="${WHATSAPP_LINK}" target="_blank" rel="noopener" style="color:#1a7f45;font-weight:600;text-decoration:none">${WA_ICON.replace('width="18" height="18"','width="14" height="14"').replace('margin-right:7px','margin-right:4px')}Falar com a equipe</a></div>`:''}</div>
       <div class="sd ${e.s}">${e.d?fmt(e.d):e.s==='atual'?esc(e.and||'em andamento'):''}</div></div>`).join('');
     let pz;
     if(a.conferencia){
-      const prev=a.previsao||addDU(a.conferencia,a.prazo_dias),h=hoje();
+      const prev=previsaoDe(a),h=hoje(),atr=passouPrazo(a);
       const dec=Math.min(a.prazo_dias,h>a.conferencia?du(a.conferencia,h):0),pct=Math.round(dec/a.prazo_dias*100);
       pz=`<div class="prazo"><div class="pr"><span>Conferência de medidas</span><b>${fmt(a.conferencia)}</b></div>
         <div class="pr"><span>Prazo de produção</span><b>${a.prazo_dias} dias úteis</b></div>
-        <div class="pr"><span>${a.montado?'Montagem concluída em':'Previsão de entrega'}</span><b class="g">${fmt(a.montado||prev)}</b></div>
+        <div class="pr"><span>${a.montado?(a.aguardando?'Montagem realizada em':'Montagem concluída em'):'Previsão de entrega'}</span><b class="${atr?'':'g'}" style="${atr?'color:#a06d00':''}">${fmt(a.montado||prev)}</b></div>
         ${a.montado?'':`<div class="bar"><span style="width:${pct}%"></span></div><div class="bl">${dec} de ${a.prazo_dias} dias úteis percorridos</div>`}</div>`;
     }else pz=`<div class="prazo" style="color:#5b6274;line-height:1.5">O prazo de <b>${a.prazo_dias} dias úteis</b> começa a contar a partir da conferência de medidas.</div>`;
     return`<div class="amb"><div class="amb-t">${esc(cap(a.ambiente))}</div>${linhas}${pz}</div>`;
   }).join('');
   el.innerHTML=`<button class="back" onclick="${DADOS.contratos.length>1?'mostrarContratos()':'sair()'}">↩ ${DADOS.contratos.length>1?'Ver todos os contratos':'Usar outro código'}</button>
     <div class="card"><div class="head"><div class="t">${esc(nomeContrato(c))}</div><div class="s">${esc(cap(DADOS.cliente))} · atualizado em ${fmt(hoje())}</div></div>
+    ${c.ambientes.some(passouPrazo)?avisoPrazo(c):''}
     ${blocos}
     <div class="legend"><span><i style="background:#22a55a"></i>Concluído</span><span><i style="background:#f2b01e"></i>Em andamento</span><span><i style="background:#cfd3dc"></i>Próxima etapa</span></div></div>`;
   window.scrollTo(0,0);
