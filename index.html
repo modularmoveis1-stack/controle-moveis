@@ -1280,7 +1280,7 @@ function stepGroup(title,owner,rowsHtml){
 function openDetail(id){
   const p=DB.find(x=>x.id==id);if(!p)return;
   const st=getStatus(p),diff=diffDays(p.prazo);
-  document.getElementById('dp-title').textContent=`${p.cliente} — ${p.ambiente}`;
+  document.getElementById('dp-title').innerHTML=`${scEsc(p.cliente)} — ${scEsc(p.ambiente)}${podeEditarNomeCliente()?` <button class="btn btn-ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" title="Editar nome do cliente" onclick="editarNomeCliente(${p.id})">✏️</button>`:''}`;
   // Banner entrega no topo do detail
   let entregaBanner='';
   if(isEntregue(p)){
@@ -1706,6 +1706,20 @@ function cliCodRow(id,p){
   const contratos=[...new Set(outros.filter(x=>contratoChave(x)!==contratoChave(p)).map(contratoNome))];
   return(c?`<div class="step-row"><div class="step-label">Portal do cliente</div><div class="step-real"><button class="btn btn-ghost" style="font-size:10px;padding:2px 8px" onclick="copiarAcessoPortal(${id})">📋 copiar acesso</button></div></div>`:'')+
     (contratos.length?`<div class="step-row"><div class="step-label">Outros contratos</div><div class="step-real" style="font-size:11.5px;color:var(--text2)">${contratos.map(scEsc).join(' · ')}</div></div>`:'');
+}
+// Edição do nome do cliente: liberada somente para Jean e Admin
+const EDITORES_NOME_CLIENTE=['Jean','Admin'];
+function podeEditarNomeCliente(){return EDITORES_NOME_CLIENTE.includes(usuarioLogado);}
+async function editarNomeCliente(id){
+  if(!podeEditarNomeCliente()){showToast('Somente Jean ou o Admin editam o nome do cliente.');return;}
+  const p=DB.find(x=>x.id==id);if(!p)return;
+  const novo=(prompt('Novo nome do cliente:',p.cliente||'')||'').trim();
+  if(!novo||novo===p.cliente)return;
+  await updateFields(id,{cliente:novo});
+  const r=pcpDoProjeto(p);
+  if(r)pcpSet(r.id,'cliente',novo.toLowerCase());
+  openDetail(id);
+  showToast('✅ Nome do cliente atualizado.');
 }
 function closeDetail(){document.getElementById('detailPanel').classList.remove('open');}
 
