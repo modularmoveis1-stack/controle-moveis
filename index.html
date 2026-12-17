@@ -590,6 +590,14 @@ input[type="date"]{font-family:var(--mono);}
 <script>
 // ══ CONFIG ══════════════════════════════════════════════
 const CFG_KEY='moveis_cfg_v1';
+// Atualização automática: se uma versão nova do controle for publicada, a página recarrega sozinha
+const APP_BUILD='20261217b';
+async function checarVersaoNova(){
+  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();
+    const m=t.match(/APP_BUILD='([^']+)'/);if(m&&m[1]!==APP_BUILD){location.reload();}}catch(e){}
+}
+setInterval(checarVersaoNova,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarVersaoNova();});
 const CFG_VERSION=2; // aumente este numero sempre que trocar a URL do CFG_PADRAO abaixo
 const CFG_PADRAO={url:'https://script.google.com/macros/s/AKfycbyH4NnVboFSohxMvgeW2fnbTs9S_L_7aawG_rnnpUotEBqvbaBOmBixVgTX8sg_zk-JVg/exec',sheetId:'1TIEjkrS8SEg4ghlwdb_lsWdoKjCPDCsN-VEhlXu9Ofg'};
 let CFG={...CFG_PADRAO},DB=[],PCP_DB=[];
